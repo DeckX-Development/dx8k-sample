@@ -1,13 +1,17 @@
-{
+﻿{
   "id": "com.dx8k.sampletemplate",
+  "partnerId": "",
   "name": "DX8K Button Plugin Template",
   "version": "1.0.0",
   "author": "DeckX Developer",
   "description": "A clean, reference-grade sample template for creating custom C# button plugins with live two-way updates, animations, and hardware LCD synchronization.",
   "category": "Button Plugin Template",
   "targetDevice": "DX8K",
-  "supportedDevices": [ "DX8K" ],
+  "supportedDevices": [
+    "DX8K"
+  ],
   "assembly": "DX8K.Plugin.SampleTemplate.dll",
+  "settings": true,
   "actions": [
     {
       "id": "sample.toggle_power",
@@ -48,10 +52,26 @@
       "id": "sample.status_badge",
       "title": "Sample: Status Badge",
       "description": "Displays live system/plugin status on the physical deck."
+    },
+    {
+      "id": "sample.full_image_mode",
+      "title": "Sample: Full Button Image",
+      "description": "Demonstrates edge-to-edge full button image mode (92x96 frameless fill)."
+    },
+    {
+      "id": "sample.animated_gif",
+      "title": "Sample: Animated GIF Button",
+      "description": "Demonstrates hardware-synced animated GIF loading with edge-to-edge full button fill."
+    },
+    {
+      "id": "sample.dynamic_card",
+      "title": "Sample: Agent Status Card",
+      "description": "Demonstrates dynamic SkiaSharp mini-display card with top icon, live badge, and multi-line text wrapping."
     }
   ],
   "defaultPage": {
     "pageNumber": 1,
+    "wallpaperPath": "assets/wallpaper.png",
     "hasCustomButtonTextColor": true,
     "buttonTextColorHex": "#FFFFFF",
     "hasButtonBorder": true,
@@ -120,33 +140,36 @@
       },
       {
         "index": 5,
-        "title": "WEBSITE",
-        "actionType": "Plugin: Open Web Link",
-        "pluginActionId": "sample.open_url",
+        "title": "ANIM GIF",
+        "actionType": "Plugin: Animated GIF",
+        "pluginActionId": "sample.animated_gif",
         "pluginId": "com.dx8k.sampletemplate",
         "hasAction": true,
-        "showTitle": true,
-        "iconSize": 50,
+        "showTitle": false,
+        "iconSize": 92,
+        "isFullImageFill": true,
+        "customPath": "assets/sample_animation.gif",
         "useCustomColor": true,
-        "customColorHex": "#F59E0B",
-        "hasCustomBorder": true,
+        "customColorHex": "#18181B",
+        "hasCustomBorder": false,
         "customBorderColorHex": "#FFFFFF",
-        "customBorderWidth": 1.5
+        "customBorderWidth": 0.0
       },
       {
         "index": 6,
-        "title": "HOTKEY",
-        "actionType": "Plugin: Hotkey Macro",
-        "pluginActionId": "sample.hotkey_macro",
+        "title": "FULL FILL",
+        "actionType": "Plugin: Full Button Image",
+        "pluginActionId": "sample.full_image_mode",
         "pluginId": "com.dx8k.sampletemplate",
         "hasAction": true,
-        "showTitle": true,
-        "iconSize": 50,
+        "showTitle": false,
+        "iconSize": 92,
+        "isFullImageFill": true,
         "useCustomColor": true,
-        "customColorHex": "#EC4899",
-        "hasCustomBorder": true,
+        "customColorHex": "#6366F1",
+        "hasCustomBorder": false,
         "customBorderColorHex": "#FFFFFF",
-        "customBorderWidth": 1.5
+        "customBorderWidth": 0.0
       },
       {
         "index": 7,
@@ -165,19 +188,31 @@
       },
       {
         "index": 8,
-        "title": "STATUS: READY",
-        "actionType": "Plugin: Status Badge",
-        "pluginActionId": "sample.status_badge",
+        "title": "AGENT STATUS",
+        "actionType": "Plugin: Agent Status Card",
+        "pluginActionId": "sample.dynamic_card",
         "pluginId": "com.dx8k.sampletemplate",
         "hasAction": true,
-        "showTitle": true,
+        "showTitle": false,
         "iconSize": 50,
         "useCustomColor": true,
-        "customColorHex": "#1F2937",
+        "customColorHex": "#18181B",
         "hasCustomBorder": true,
-        "customBorderColorHex": "#FFFFFF",
-        "customBorderWidth": 1.5
-      }
+        "customBorderColorHex": "#27272A",
+        "customBorderWidth": 1.0}
     ]
-  }
+  },
+  "targetOs": "all",
+  "supportedOs": [
+    "windows",
+    "linux",
+    "macos"
+  ],
+  "permissions": [
+    "process"
+  ],
+  "permissionReasons": {
+    "process": "Opens web links in your default browser when triggered by button press."
+  },
+  "allowedDomains": []
 }

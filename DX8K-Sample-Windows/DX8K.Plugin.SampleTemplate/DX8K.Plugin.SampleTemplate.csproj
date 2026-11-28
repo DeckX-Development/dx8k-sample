@@ -8,7 +8,7 @@
     <NoWarn>$(NoWarn);MSB3277</NoWarn>
   </PropertyGroup>
 
-  <!-- Reference DeckX.Core from solution if available, or fallback to official NuGet package for standalone development -->
+  <!-- Reference official DeckX.Core SDK (local project reference in repo, NuGet package for external developers) -->
   <ItemGroup Condition="Exists('..\..\DeckX.Core\DeckX.Core.csproj')">
     <ProjectReference Include="..\..\DeckX.Core\DeckX.Core.csproj">
       <Private>false</Private>
@@ -16,9 +16,16 @@
       <PrivateAssets>all</PrivateAssets>
     </ProjectReference>
   </ItemGroup>
-
   <ItemGroup Condition="!Exists('..\..\DeckX.Core\DeckX.Core.csproj')">
-    <PackageReference Include="DeckX.Core" Version="1.1.1">
+    <PackageReference Include="DeckX.Core" Version="1.3.1">
+      <PrivateAssets>all</PrivateAssets>
+      <ExcludeAssets>runtime</ExcludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <!-- Avalonia reference for pure C# embedded settings UI (provided by DeckX.App runtime) -->
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.2.5">
       <PrivateAssets>all</PrivateAssets>
       <ExcludeAssets>runtime</ExcludeAssets>
     </PackageReference>
@@ -26,6 +33,8 @@
 
   <ItemGroup>
     <AssetFiles Include="assets\**\*.*" Condition="Exists('assets')" />
+    <LocaleFiles Include="locales\**\*.*" Condition="Exists('locales')" />
+    <LicenseFiles Include="license\**\*.*" Condition="Exists('license')" />
   </ItemGroup>
 
   <!-- Auto-Package into .deckxplugin automatically on every Build in Visual Studio / dotnet build -->
@@ -36,6 +45,7 @@
       <OutputDir Condition="!Exists('$(ProjectDir)..\..\releases\')">$(ProjectDir)releases\</OutputDir>
       <PackageOutputFile>$(OutputDir)DX8K.Plugin.SampleTemplate.deckxplugin</PackageOutputFile>
       <AppDataPluginDir>$(AppData)\DeckX\Plugins\com.dx8k.sampletemplate\</AppDataPluginDir>
+      <DevicePluginDir>$(AppData)\DeckX\devices\control_pad\dx8k\plugins\com.dx8k.sampletemplate\</DevicePluginDir>
     </PropertyGroup>
 
     <Message Importance="high" Text="=== [DeckX Auto-Packer] Packaging DX8K.Plugin.SampleTemplate.deckxplugin... ===" />
@@ -51,6 +61,8 @@
 
     <!-- 3. Copy assets folder if present -->
     <Copy SourceFiles="@(AssetFiles)" DestinationFiles="@(AssetFiles->'$(StagingDir)assets\%(RecursiveDir)%(Filename)%(Extension)')" Condition="Exists('assets')" />
+    <Copy SourceFiles="@(LocaleFiles)" DestinationFiles="@(LocaleFiles->'$(StagingDir)locales\%(RecursiveDir)%(Filename)%(Extension)')" Condition="Exists('locales')" />
+    <Copy SourceFiles="@(LicenseFiles)" DestinationFiles="@(LicenseFiles->'$(StagingDir)license\%(RecursiveDir)%(Filename)%(Extension)')" Condition="Exists('license')" />
 
     <!-- 4. Zip staging to .deckxplugin -->
     <MakeDir Directories="$(OutputDir)" />
@@ -62,6 +74,14 @@
     <Copy SourceFiles="$(ProjectDir)plugin.json" DestinationFolder="$(AppDataPluginDir)" ContinueOnError="true" Retries="0" RetryDelayMilliseconds="0" />
     <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(AppDataPluginDir)" ContinueOnError="true" Retries="0" RetryDelayMilliseconds="0" />
     <Copy SourceFiles="@(AssetFiles)" DestinationFiles="@(AssetFiles->'$(AppDataPluginDir)assets\%(RecursiveDir)%(Filename)%(Extension)')" Condition="Exists('assets')" ContinueOnError="true" Retries="0" RetryDelayMilliseconds="0" />
+    <Copy SourceFiles="@(LicenseFiles)" DestinationFiles="@(LicenseFiles->'$(AppDataPluginDir)license\%(RecursiveDir)%(Filename)%(Extension)')" Condition="Exists('license')" ContinueOnError="true" Retries="0" RetryDelayMilliseconds="0" />
+    <Copy SourceFiles="@(LocaleFiles)" DestinationFiles="@(LocaleFiles->'$(AppDataPluginDir)locales\%(RecursiveDir)%(Filename)%(Extension)')" Condition="Exists('locales')" ContinueOnError="true" Retries="0" RetryDelayMilliseconds="0" />
+    <MakeDir Directories="$(DevicePluginDir)" />
+    <Copy SourceFiles="$(ProjectDir)plugin.json" DestinationFolder="$(DevicePluginDir)" ContinueOnError="true" Retries="0" RetryDelayMilliseconds="0" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(DevicePluginDir)" ContinueOnError="true" Retries="0" RetryDelayMilliseconds="0" />
+    <Copy SourceFiles="@(AssetFiles)" DestinationFiles="@(AssetFiles->'$(DevicePluginDir)assets\%(RecursiveDir)%(Filename)%(Extension)')" Condition="Exists('assets')" ContinueOnError="true" Retries="0" RetryDelayMilliseconds="0" />
+    <Copy SourceFiles="@(LocaleFiles)" DestinationFiles="@(LocaleFiles->'$(DevicePluginDir)locales\%(RecursiveDir)%(Filename)%(Extension)')" Condition="Exists('locales')" ContinueOnError="true" Retries="0" RetryDelayMilliseconds="0" />
+    <Copy SourceFiles="@(LicenseFiles)" DestinationFiles="@(LicenseFiles->'$(DevicePluginDir)license\%(RecursiveDir)%(Filename)%(Extension)')" Condition="Exists('license')" ContinueOnError="true" Retries="0" RetryDelayMilliseconds="0" />
 
     <Message Importance="high" Text="=== [DeckX Auto-Packer] SUCCESS: Created $(PackageOutputFile) ===" />
   </Target>

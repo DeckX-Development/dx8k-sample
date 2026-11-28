@@ -1,4 +1,4 @@
-# DeckX Control Studio — Button Plugin Developer Template
+﻿# DeckX Control Studio — Button Plugin Developer Template
 **Version:** 1.0.0  
 **Target Platform:** DeckX Control Studio (.NET 8 / DX8K Hardware)  
 **Author:** Nactro Development Team  
@@ -97,8 +97,8 @@ Implement your desired business logic inside `SamplePlugin.cs`:
        // Background work here
    });
    ```
-2. **Use Render State Caching**:
-   To avoid flooding the USB serial port with redundant full-screen frame updates, check if your state actually changed before invoking `SetBackgroundColor` or `SetBorder`. See `_renderCache` in `SamplePlugin.cs` for the reference implementation.
+2. **Use Multi-Device Render State Caching**:
+   To avoid flooding the USB serial port with redundant frame updates and to support multiple hardware controllers simultaneously without cache collisions, cache state fingerprints using both `DeviceSerial` and `KeyIndex` (e.g. `_renderCache[$"{ctx.DeviceSerial}_{ctx.KeyIndex}"]`). See `_renderCache` in `SamplePlugin.cs` and the [Developer Guide](./DEVELOPER_GUIDE.md) for the reference implementation.
 
 ---
 

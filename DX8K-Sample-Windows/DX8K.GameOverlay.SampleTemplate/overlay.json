@@ -1,6 +1,7 @@
 {
   "$schema": "https://deckx.app/schemas/game-overlay.schema.json",
   "id": "com.dx8k.sample.gameoverlay",
+  "partnerId": "",
   "name": "Cyber Neon Telemetry HUD",
   "author": "DeckX Developer Community",
   "version": "1.0.0",
@@ -22,5 +23,12 @@
     "fps",
     "plugin",
     "dll"
-  ]
+  ],
+  "targetOs": "windows",
+  "supportedOs": [
+    "windows"
+  ],
+  "permissions": [],
+  "permissionReasons": {},
+  "allowedDomains": []
 }

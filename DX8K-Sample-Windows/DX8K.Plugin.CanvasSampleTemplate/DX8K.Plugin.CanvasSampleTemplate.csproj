@@ -8,7 +8,7 @@
     <NoWarn>$(NoWarn);MSB3277</NoWarn>
   </PropertyGroup>
 
-  <!-- Reference DeckX.Core from solution if available, or fallback to official NuGet package for standalone development -->
+  <!-- Reference official DeckX.Core SDK (local project reference in repo, NuGet package for external developers) -->
   <ItemGroup Condition="Exists('..\..\DeckX.Core\DeckX.Core.csproj')">
     <ProjectReference Include="..\..\DeckX.Core\DeckX.Core.csproj">
       <Private>false</Private>
@@ -16,9 +16,8 @@
       <PrivateAssets>all</PrivateAssets>
     </ProjectReference>
   </ItemGroup>
-
   <ItemGroup Condition="!Exists('..\..\DeckX.Core\DeckX.Core.csproj')">
-    <PackageReference Include="DeckX.Core" Version="1.1.1">
+    <PackageReference Include="DeckX.Core" Version="1.3.1">
       <PrivateAssets>all</PrivateAssets>
       <ExcludeAssets>runtime</ExcludeAssets>
     </PackageReference>
@@ -26,10 +25,16 @@
 
   <ItemGroup>
     <PackageReference Include="SkiaSharp" Version="2.88.9" />
+    <PackageReference Include="Avalonia" Version="11.2.5">
+      <PrivateAssets>all</PrivateAssets>
+      <ExcludeAssets>runtime</ExcludeAssets>
+    </PackageReference>
   </ItemGroup>
 
   <ItemGroup>
     <AssetFiles Include="assets\**\*.*" Condition="Exists('assets')" />
+    <LocaleFiles Include="locales\**\*.*" Condition="Exists('locales')" />
+    <LicenseFiles Include="license\**\*.*" Condition="Exists('license')" />
   </ItemGroup>
 
   <!-- Auto-Package into .deckxplugin automatically on every Build in Visual Studio / dotnet build -->
@@ -55,6 +60,8 @@
 
     <!-- 3. Copy assets folder if present -->
     <Copy SourceFiles="@(AssetFiles)" DestinationFiles="@(AssetFiles->'$(StagingDir)assets\%(RecursiveDir)%(Filename)%(Extension)')" Condition="Exists('assets')" />
+    <Copy SourceFiles="@(LocaleFiles)" DestinationFiles="@(LocaleFiles->'$(StagingDir)locales\%(RecursiveDir)%(Filename)%(Extension)')" Condition="Exists('locales')" />
+    <Copy SourceFiles="@(LicenseFiles)" DestinationFiles="@(LicenseFiles->'$(StagingDir)license\%(RecursiveDir)%(Filename)%(Extension)')" Condition="Exists('license')" />
 
     <!-- 4. Zip staging to .deckxplugin -->
     <MakeDir Directories="$(OutputDir)" />
@@ -66,6 +73,7 @@
     <Copy SourceFiles="$(ProjectDir)plugin.json" DestinationFolder="$(AppDataPluginDir)" ContinueOnError="true" Retries="0" RetryDelayMilliseconds="0" />
     <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(AppDataPluginDir)" ContinueOnError="true" Retries="0" RetryDelayMilliseconds="0" />
     <Copy SourceFiles="@(AssetFiles)" DestinationFiles="@(AssetFiles->'$(AppDataPluginDir)assets\%(RecursiveDir)%(Filename)%(Extension)')" Condition="Exists('assets')" ContinueOnError="true" Retries="0" RetryDelayMilliseconds="0" />
+    <Copy SourceFiles="@(LicenseFiles)" DestinationFiles="@(LicenseFiles->'$(AppDataPluginDir)license\%(RecursiveDir)%(Filename)%(Extension)')" Condition="Exists('license')" ContinueOnError="true" Retries="0" RetryDelayMilliseconds="0" />
 
     <Message Importance="high" Text="=== [DeckX Auto-Packer] SUCCESS: Created $(PackageOutputFile) ===" />
   </Target>

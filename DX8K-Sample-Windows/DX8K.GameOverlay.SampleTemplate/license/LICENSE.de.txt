@@ -1,0 +1,22 @@
+MIT-LIZENZ (Deutsche Übersetzung)
+================================================================================
+Copyright (c) 2026 DeckX Mitwirkende & Plugin-Entwickler
+
+Hiermit wird jeder Person, die eine Kopie dieser Software und der zugehörigen
+Dokumentationsdateien (die "Software") erwirbt, unentgeltlich die Erlaubnis erteilt,
+die Software ohne Einschränkung zu nutzen, einschließlich und ohne Einschränkung
+der Rechte, die Software zu verwenden, zu kopieren, zu modifizieren, zusammenzufügen,
+zu veröffentlichen, zu verbreiten, zu unterlizenzieren und/oder Kopien der Software
+zu verkaufen.
+
+Der obige Urheberrechtshinweis und dieser Genehmigungshinweis müssen in allen Kopien
+oder wesentlichen Teilen der Software enthalten sein.
+
+DIE SOFTWARE WIRD "OHNE JEDE GEWÄHRLEISTUNG" BEREITGESTELLT, AUSDRÜCKLICH ODER
+STILLSCHWEIGEND, EINSCHLIESSLICH DER GEWÄHRLEISTUNG DER MARKTGÄNGIGKEIT, DER
+EIGNUNG FÜR EINEN BESTIMMTEN ZWECK UND DER NICHTVERLETZUNG VON RECHTEN DRITTER.
+IN KEINEM FALL SIND DIE AUTOREN ODER URHEBERRECHTSINHABER FÜR ANSPRÜCHE, SCHÄDEN
+ODER SONSTIGE HAFTUNGEN VERANTWORTLICH.
+================================================================================
+[Entwicklerhinweis: Sie können diese Lizenz nach Bedarf durch Apache-2.0, GPL oder
+eine kommerzielle/proprietäre Lizenz ersetzen.]

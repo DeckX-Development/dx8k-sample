@@ -1,4 +1,4 @@
-# DX8K Canvas Plugin Architecture & Developer Deep Dive
+﻿# DX8K Canvas Plugin Architecture & Developer Deep Dive
 
 > **Target Platform:** DeckX Control Studio (.NET 8 / SkiaSharp 2D Graphics / DX8K Hardware Deck)  
 > **Package / Library:** `DeckX.Core` (v1.1.1+)  
@@ -29,6 +29,7 @@
 10. [Critical Performance & Serial USB Rules](#10-critical-performance--serial-usb-rules)
 11. [Step-by-Step: Creating Your Own Canvas Dashboard](#11-step-by-step-creating-your-own-canvas-dashboard)
 12. [Troubleshooting & Verification](#12-troubleshooting--verification)
+13. [Embedded Custom Settings UI (Pure C# — Zero XAML)](#13-embedded-custom-settings-ui-pure-c--zero-xaml)
 
 ---
 
@@ -233,6 +234,9 @@ public bool NeedsContinuousStream => true;
 - Useful for high-speed VU meters, particle effects, or 60 FPS animated waveforms.
 - The engine will call `RenderCanvas(...)` continuously at `TargetFps`.
 
+> [!NOTE]
+> **Multi-Device Broadcasting:** Whether you use `RequestRedraw?.Invoke()` (event-driven) or `NeedsContinuousStream = true`, DeckX Control Studio automatically streams the rendered 480×272 frame to **all** connected devices currently displaying your Canvas plugin page simultaneously.
+
 ---
 
 ### Zero-Allocation Touch Hit-Testing (`SKRect`)
@@ -289,6 +293,8 @@ public Task OnCanvasTouchAsync(CanvasTouchEventArgs e)
 ### The 6 Interactive Widgets Demonstrated
 
 The sample template provides a reference layout demonstrating 6 essential UI paradigms:
+
+![DECKX Canvas Studio — 6 Interactive Widgets](docs/canvas_widgets_preview.png)
 
 ```
   ┌────────────────────────────────────────────────────────────────────────┐
@@ -472,3 +478,220 @@ Your plugin is automatically compiled, packaged into `releases/DX8K.Plugin.Audio
 | **Touch targets don't match graphics** | Mismatched bounds in `SKRect`. | Verify that `HitRect.Contains(e.X, e.Y)` coordinates match the X, Y, Width, and Height used in `DrawRoundRect` or `DrawArc`. |
 | **Text or shapes look blurry or pixelated** | Anti-aliasing is disabled. | Set `paint.IsAntialias = true` on all `SKPaint` instances. |
 | **High CPU or USB latency** | Running continuous stream needlessly. | Set `NeedsContinuousStream = false` and rely on `RequestRedraw` for event-driven updates. |
+
+---
+
+## 🌐 Multi-Language Localization (i18n) & Anti-Clipping Guidelines
+
+DeckX Control Studio includes built-in modular multi-language localization. Third-party developers can translate plugins, clock faces, and overlays without writing complex code.
+
+### 1. Zero-Code JSON Language Packs (`locales/`)
+Place your translation JSON dictionaries in a `locales/` directory inside your project:
+```
+YourPluginProject/
+├── locales/
+│   ├── en.json      # English (Default)
+│   ├── si.json      # Sinhala (සිංහල)
+│   ├── ja.json      # Japanese (日本語)
+│   ├── de.json      # German (Deutsch)
+│   └── es.json      # Spanish (Español)
+├── plugin.json
+└── YourPlugin.cs
+```
+
+**Sample `locales/en.json`:**
+```json
+{
+  "Plugin_Power_Title": "Power Toggle",
+  "Plugin_Power_Desc": "Toggles an ON/OFF state dynamically."
+}
+```
+
+**Sample `locales/si.json`:**
+```json
+{
+  "Plugin_Power_Title": "පවර් ටොගල්",
+  "Plugin_Power_Desc": "සක්‍රිය/අක්‍රිය තත්ත්වය මාරු කරයි."
+}
+```
+
+### 2. Accessing Localized Strings in C#
+Call `LocalizationService.Instance.GetString(key, fallbackText)` anywhere in your plugin:
+```csharp
+using DeckX.Core.Services;
+
+string title = LocalizationService.Instance.GetString("Plugin_Power_Title", "Power Toggle");
+string desc  = LocalizationService.Instance.GetString("Plugin_Power_Desc", "Toggles an ON/OFF state dynamically.");
+```
+- **Automatic Fallback:** If a key or language file is not provided, DeckX automatically returns the fallback text.
+
+### 3. Anti-Clipping & Text Truncation Guidelines
+Different languages have varying word lengths (for example, German words are typically longer, while Sinhala script has distinct diacritics):
+1. **Concise Action Titles:** Keep physical button titles short (1-2 words).
+2. **Dynamic Skia Measuring:** When rendering custom canvas graphics with SkiaSharp, measure the text bounds before rendering:
+   ```csharp
+   float textWidth = paint.MeasureText(text);
+   if (textWidth > maxAllowedWidth)
+   {
+       paint.TextSize *= (maxAllowedWidth / textWidth); // dynamically scale down to fit
+   }
+   ```
+3. **Ellipsis & Wrapping:** Use text wrapping or ellipsis (`...`) for secondary descriptions so text never overlaps neighbouring UI elements.
+
+
+### Operating System Compatibility Validation (`targetOs` / `supportedOs`)
+DeckX Control Studio verifies the target operating system before importing or loading any package.
+- **`targetOs`**: `"all"`, `"windows"`, `"linux"`, or `"macos"`.
+- **`supportedOs`**: Array of supported platforms, e.g. `[ "windows", "linux", "macos" ]` or `[ "windows" ]`.
+
+```json
+{
+  "targetDevice": "DX8K",
+  "supportedDevices": [ "DX8K" ],
+  "targetOs": "all",
+  "supportedOs": [ "windows", "linux", "macos" ]
+}
+```
+
+> [!IMPORTANT]
+> If a plugin or extension relies on platform-specific APIs (such as Windows WinForms, COM, or Linux D-Bus), set `"targetOs": "windows"` or `"targetOs": "linux"`. DeckX will automatically prevent users on incompatible operating systems from installing it.
+
+
+---
+
+## 🛠️ Developer Mode & Interactive Diagnostic CLI Console
+
+DeckX Control Studio includes a dedicated **Developer Mode** accessible via **Settings -> Developer Options**.
+
+### 1. Enabling Developer Mode & CLI
+1. Open **DeckX Control Studio Settings**.
+2. Scroll to **Developer Options & Diagnostics**.
+3. Toggle **Developer Mode** to **ON**.
+4. Click **Launch Developer CLI** to open the real-time diagnostic terminal.
+
+The Developer CLI displays real-time execution logs, serial device frames, exceptions, and allows you to run commands such as `help`, `status`, `plugins`, `devices`, `ping`, and `clear`.
+
+### 2. Checking Developer Mode in Your Extension (C#)
+Third-party extensions can verify whether Developer Mode is active to safely run test diagnostics, enable verbose logging, or restrict unfinished features:
+
+```csharp
+// Inside IDeckXPlugin.OnActionTriggeredAsync:
+if (context.IsDeveloperMode)
+{
+    // Developer Mode is ON: Execute diagnostic routines or verbose logging
+    context.ShowPopup("Debug Info", "Running in Developer Mode.");
+    DeckX.Core.Services.DeveloperConsoleService.Log("Verbose diagnostics executed.", ConsoleLogLevel.Debug, "MyPlugin");
+}
+else
+{
+    // Developer Mode is OFF: Restrict debug features or notify the user
+    context.ShowPopup("Developer Restriction", "Please enable Developer Mode in DeckX Settings to access this feature.");
+}
+```
+
+### 3. Displaying Popup Alerts / Toasts from Plugins
+Call `context.ShowPopup(title, message)` to show a native OS toast notification or modal alert directly from your plugin actions:
+```csharp
+_context?.ShowPopup("Plugin Alert", "Action executed successfully!");
+```
+
+
+---
+
+## 13. Embedded Custom Settings UI (Pure C# — Zero XAML)
+
+DeckX Studio allows Canvas Plugins to embed a live, interactive settings panel directly into the right sidebar of DeckX Studio when the canvas page is selected. This allows users to configure themes, live dashboard gauge values, refresh intervals, or API endpoints without opening any secondary popups.
+
+### 1. Configure `plugin.json`
+Add `"settings": true` to your canvas plugin manifest:
+`json
+{
+  "id": "com.dx8k.canvassample",
+  "name": "DX8K Canvas Dashboard Template",
+  "settings": true
+}
+`
+
+### 2. Implement `CreateSettingsView()` in Pure C#
+In your plugin class implementing `IDeckXCanvasPlugin`:
+`csharp
+public class CanvasSamplePlugin : IDeckXCanvasPlugin
+{
+    public bool HasSettings => true;
+
+    /// <summary>
+    /// Creates the embedded settings view directly in pure C# (no XAML needed).
+    /// Returns any Avalonia Control (e.g. StackPanel, Grid, Border).
+    /// </summary>
+    public object? CreateSettingsView()
+    {
+        return new CanvasSampleSettingsView(this);
+    }
+}
+`
+
+### 3. Build Your Settings Panel
+You have full creative freedom to construct inputs using native Avalonia controls (StackPanel, Slider, ToggleSwitch, Button, Border, etc.) entirely in C#.
+
+Whenever a user adjusts a setting (such as a theme palette or gauge value), invoke RequestRedraw?.Invoke() to re-render the physical DX8K screen and PC preview in real time:
+
+`csharp
+public class CanvasSampleSettingsView : StackPanel
+{
+    public CanvasSampleSettingsView(CanvasSamplePlugin plugin)
+    {
+        Spacing = 12;
+
+        var slider = new Slider { Minimum = 0, Maximum = 100, Value = plugin.DialPercentage };
+        slider.ValueChanged += (s, e) =>
+        {
+            plugin.DialPercentage = (float)slider.Value;
+            plugin.TriggerRedraw(); // Triggers RequestRedraw?.Invoke()
+        };
+        Children.Add(slider);
+    }
+}
+`
+No separate popup windows are needed. Everything renders seamlessly and natively inside DeckX Studio!
+
+
+---
+
+## Security, Permissions, Partner Verification, Licensing & Publishing
+
+### 1. Partner ID & Auto-Detected Manifest Fields
+When publishing to the **DeckX Partner Portal**, include these fields in your root manifest (`plugin.json` / `clock.json` / `overlay.json`):
+
+```json
+{
+  "partnerId": "YOUR_PARTNER_ID",
+  "targetDevice": "DX8K",
+  "supportedDevices": ["DX8K"],
+  "targetOs": "windows",
+  "supportedOs": ["windows"],
+  "permissions": ["network", "process", "filesystem"],
+  "permissionReasons": {
+    "network": "Communicates with the service API.",
+    "process": "Detects or launches the companion desktop application.",
+    "filesystem": "Reads local configuration or asset files."
+  },
+  "allowedDomains": ["api.example.com"]
+}
+```
+
+- **`partnerId`**: Copy your **Partner ID** from the Partner Portal header. Both new submissions and updates validate that `partnerId` matches your authenticated Partner account.
+- **Auto-Detected Fields**: When you upload `.deckxplugin` / `.deckxclock` / `.deckxoverlay`, the Partner Portal automatically extracts `version` (locked/read-only), `targetDevice`, `targetOs` / `supportedOs`, `permissions`, `permissionReasons`, `allowedDomains`, and computes the SHA-256 digest.
+- **Organization Support Channel**: Configure your default Support Contact URL/Email and Button Label once in **Organization Profile** on the Partner Portal to auto-fill all submissions and updates.
+
+### 2. Permissions & Pre-Load Binary Scanning
+- `permissions` is a dynamic string array (`List<string>`) with no fixed limit. Standard capabilities are `"network"`, `"process"`, `"filesystem"`, `"bluetooth"`, and `"registry"` (custom names such as `"audio"`, `"usb"`, `"clipboard"` are also supported).
+- Every permission declared in `permissions` **must** have a justification in `permissionReasons`. Declaring `"network"` also enables `allowedDomains`.
+- DeckX Control Studio scans your compiled `.dll` metadata **before** `Assembly.Load()`. Any undeclared sensitive capability blocks loading.
+
+### 3. Bundled `license/` Folder & Scroll-to-Agree Consent
+- Include a `license/` folder (e.g., `license/LICENSE.txt`, `license/LICENSE.en.txt`, `license/LICENSE.si.txt`) in your `.csproj` staging output.
+- During installation or import, DeckX Control Studio loads the license into the consent dialog and requires scrolling to the bottom and checking **"I have read and agree to the license terms"** before installing. Consent records are persisted in `%APPDATA%\DeckX\plugin_licenses.json`.
+
+### 4. Offline ECDSA Signing & Developer Mode Sideloading
+- Approved Marketplace downloads include an embedded PKZIP `DECKXSIG` ECDSA P-256 signature verified **100% offline** by DeckX Control Studio.
+- Unsigned local builds (e.g. direct Visual Studio builds) are **blocked** when Developer Mode is OFF. Enable **Developer Mode** in DeckX Settings to sideload unsigned local builds (displayed with an unofficial package warning).
