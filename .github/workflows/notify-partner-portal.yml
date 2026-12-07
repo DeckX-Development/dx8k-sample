@@ -1,0 +1,25 @@
+name: Notify Partner Portal on Template Update
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'DX8K-Sample-Windows/**'
+      - 'README.md'
+  workflow_dispatch:
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send push payload to DeckX Partner Portal webhook
+        env:
+          WEBHOOK_URL: ${{ secrets.PARTNER_WEBHOOK_URL || 'https://deckx.com.lk/api/v1/webhooks/github/templates' }}
+          WEBHOOK_SECRET: ${{ secrets.PARTNER_WEBHOOK_SECRET }}
+        run: |
+          curl -sS -X POST "$WEBHOOK_URL" \
+            -H "Content-Type: application/json" \
+            -H "X-GitHub-Event: push" \
+            -H "X-DeckX-Webhook-Secret: $WEBHOOK_SECRET" \
+            --data-binary "@${GITHUB_EVENT_PATH}"
