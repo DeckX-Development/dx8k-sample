@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 
 using System.Collections.Concurrent;
 
@@ -92,22 +92,6 @@ private const string FullImageIcon = "M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v
     private static string T(string key, string fallback) =>
 
         DeckX.Core.Services.LocalizationService.Instance.GetString(key, fallback);
-
-
-
-    public string Id => "com.dx8k.sampletemplate";
-
-    public string Name => T("Plugin_Sample_Name", "DX8K Button Plugin Template");
-
-    public string Description => T("Plugin_Sample_Desc", "Sample reference template for creating customizable button plugins for DeckX Control Studio.");
-
-    public string Version => "1.0.0";
-
-    public string Author => "DeckX Developer";
-
-    public string Category => T("Plugin_Sample_Category", "Button Plugin Template");
-
-    public string CategoryIconGeometry => PluginCategoryIcon;
 
     public string? IconGeometry => PluginCategoryIcon;
 
@@ -206,10 +190,13 @@ private bool _isFullImageActive = true;
     // =========================================================================
 
     public void OnInitialize(IDeckXPluginContext context)
-
     {
-
         _context = context;
+
+        // IMPORTANT: Always store all plugin settings, tokens, cached images, wallpapers,
+        // and temp files inside context.DataDirectory so they are isolated per user account
+        // and automatically preserved during Export/Restore Backup.
+        try { System.IO.Directory.CreateDirectory(context.DataDirectory); } catch { }
 
 
 
@@ -275,15 +262,11 @@ RegisterKeyHandler("sample.full_image_mode", "Plugin: Full Button Image", Update
 
                 Title = T("Plugin_Sample_Power", "Sample: Power Toggle"),
 
-                Category = Category,
-
                 ActionType = "Plugin: Power Toggle",
 
                 IconGeometry = PowerIcon,
 
                 Description = T("Plugin_Sample_Power_Desc", "Toggles an ON/OFF state with dynamic color, title, and border synchronization."),
-
-                PluginId = Id
 
             },
 
@@ -295,15 +278,11 @@ RegisterKeyHandler("sample.full_image_mode", "Plugin: Full Button Image", Update
 
                 Title = T("Plugin_Sample_Counter", "Sample: Tap Counter"),
 
-                Category = Category,
-
                 ActionType = "Plugin: Tap Counter",
 
                 IconGeometry = CounterIcon,
 
                 Description = T("Plugin_Sample_Counter_Desc", "Counts taps and updates the button label in real-time."),
-
-                PluginId = Id
 
             },
 
@@ -315,15 +294,11 @@ RegisterKeyHandler("sample.full_image_mode", "Plugin: Full Button Image", Update
 
                 Title = T("Plugin_Sample_ColorCycle", "Sample: Color Cycler"),
 
-                Category = Category,
-
                 ActionType = "Plugin: Color Cycler",
 
                 IconGeometry = PaletteIcon,
 
                 Description = T("Plugin_Sample_ColorCycle_Desc", "Cycles through vibrant button colors on every press."),
-
-                PluginId = Id
 
             },
 
@@ -335,15 +310,11 @@ RegisterKeyHandler("sample.full_image_mode", "Plugin: Full Button Image", Update
 
                 Title = T("Plugin_Sample_Clock", "Sample: Live Clock Ticker"),
 
-                Category = Category,
-
                 ActionType = "Plugin: Live Clock",
 
                 IconGeometry = ClockIcon,
 
                 Description = T("Plugin_Sample_Clock_Desc", "Demonstrates 1-second live telemetry updates directly on the hardware button."),
-
-                PluginId = Id
 
             },
 
@@ -355,15 +326,11 @@ RegisterKeyHandler("sample.full_image_mode", "Plugin: Full Button Image", Update
 
                 Title = T("Plugin_Sample_OpenUrl", "Sample: Open Web Link"),
 
-                Category = Category,
-
                 ActionType = "Plugin: Open Web Link",
 
                 IconGeometry = LinkIcon,
 
                 Description = T("Plugin_Sample_OpenUrl_Desc", "Opens a web link in the default browser asynchronously without freezing the UI."),
-
-                PluginId = Id
 
             },
 
@@ -375,15 +342,11 @@ RegisterKeyHandler("sample.full_image_mode", "Plugin: Full Button Image", Update
 
                 Title = T("Plugin_Sample_Hotkey", "Sample: Hotkey Macro"),
 
-                Category = Category,
-
                 ActionType = "Plugin: Hotkey Macro",
 
                 IconGeometry = MacroIcon,
 
                 Description = T("Plugin_Sample_Hotkey_Desc", "Simulates a keyboard shortcut sequence safely in the background."),
-
-                PluginId = Id
 
             },
 
@@ -395,15 +358,11 @@ RegisterKeyHandler("sample.full_image_mode", "Plugin: Full Button Image", Update
 
                 Title = T("Plugin_Sample_Reset", "Sample: Reset All"),
 
-                Category = Category,
-
                 ActionType = "Plugin: Reset All",
 
                 IconGeometry = ResetIcon,
 
                 Description = T("Plugin_Sample_Reset_Desc", "Resets all sample button states back to default."),
-
-                PluginId = Id
 
             },
 
@@ -415,46 +374,36 @@ RegisterKeyHandler("sample.full_image_mode", "Plugin: Full Button Image", Update
 
                 Title = T("Plugin_Sample_Status", "Sample: Status Badge"),
 
-                Category = Category,
-
                 ActionType = "Plugin: Status Badge",
 
                 IconGeometry = StatusIcon,
 
                 Description = T("Plugin_Sample_Status_Desc", "Displays live system/plugin status on the physical deck."),
 
-                PluginId = Id
-
             },
             new()
             {
                 Id = "sample.developer_check",
                 Title = T("Plugin_Sample_DevCheck", "Sample: Dev Mode Check"),
-                Category = Category,
                 ActionType = "Plugin: Dev Mode Check",
                 IconGeometry = StatusIcon,
                 Description = T("Plugin_Sample_DevCheck_Desc", "Demonstrates how an extension checks Developer Mode and pops up an alert or restriction."),
-                PluginId = Id
             },
             new()
             {
                 Id = "sample.full_image_mode",
                 Title = T("Plugin_Sample_FullImage", "Sample: Full Button Image"),
-                Category = Category,
                 ActionType = "Plugin: Full Button Image",
                 IconGeometry = FullImageIcon,
                 Description = T("Plugin_Sample_FullImage_Desc", "Demonstrates edge-to-edge full button image mode (92x96 frameless fill)."),
-                PluginId = Id
             },
             new()
             {
                 Id = "sample.dynamic_card",
                 Title = T("Plugin_Sample_Card", "Sample: Agent Status Card"),
-                Category = Category,
                 ActionType = "Plugin: Agent Status Card",
                 IconGeometry = ChatIcon,
                 Description = T("Plugin_Sample_Card_Desc", "Demonstrates dynamic SkiaSharp mini-display card with top icon, live badge, and multi-line text wrapping."),
-                PluginId = Id
             }
 
         };
@@ -634,14 +583,14 @@ _isPowerActive = true;
                 if (_context != null && _context.IsDeveloperMode)
                 {
                     _context.ShowPopup("DeckX Developer Mode", "Developer Mode is ACTIVE! Diagnostic APIs unlocked.");
-                    DeckX.Core.Services.DeveloperConsoleService.Log("[SamplePlugin] Developer Mode Check: ACTIVE", DeckX.Core.Services.ConsoleLogLevel.Info, "SamplePlugin");
+                    _context.Log("[SamplePlugin] Developer Mode Check: ACTIVE");
                     context.SetBackgroundColor("#10B981");
                     context.SetTitle("DEV: ON");
                 }
                 else
                 {
                     _context?.ShowPopup("DeckX Developer Mode", "Developer Mode is INACTIVE. Please enable Developer Mode in DeckX Settings to run this feature.");
-                    DeckX.Core.Services.DeveloperConsoleService.Log("[SamplePlugin] Developer Mode Check: INACTIVE - restricted.", DeckX.Core.Services.ConsoleLogLevel.Warning, "SamplePlugin");
+                    _context?.Log("[SamplePlugin] Warning: Developer Mode Check: INACTIVE - restricted.");
                     context.SetBackgroundColor("#EF4444");
                     context.SetTitle("DEV: OFF");
                 }
@@ -668,6 +617,23 @@ _isPowerActive = true;
 
         await Task.CompletedTask;
 
+    }
+
+    /// <summary>
+    /// Invoked when the user holds a physical key (>= 550ms or firmware key_hold).
+    /// Demonstrates resetting the Tap Counter on long-press.
+    /// </summary>
+    public Task OnActionHeldAsync(string actionId, DeckKeyActionContext context)
+    {
+        if (actionId == "sample.counter" || actionId == "Plugin: Counter")
+        {
+            _counterValue = 0;
+            UpdateCounterKey(context);
+            _context?.TriggerKeyUpdate("sample.counter", UpdateCounterKey);
+            _context?.Log("[SamplePlugin] Debug: Counter reset via hardware hold.");
+            context.ShowAlert("Counter Reset (Hold)");
+        }
+        return Task.CompletedTask;
     }
 
 
@@ -748,22 +714,20 @@ _isPowerActive = true;
         // Updates once per second from 1-second live telemetry ticker
 
         string nowTime = DateTime.Now.ToString("HH:mm:ss");
-
         if (ctx.CurrentTitle == nowTime) return;
-
-
 
         ctx.SetTitle(nowTime);
 
-        ctx.SetTitleColor("#00FFAA");
-
-        ctx.SetBackgroundColor("#06B6D4"); // Teal Cyan
-
-        ctx.SetBorder(_bordersEnabled, _defaultBorderColor, _borderThickness);
-
-        ctx.SetIcon(ClockIcon);
-
-        ctx.SetIconSize(_iconSize);
+        string cacheKey = GetCacheKey("clock_style", ctx);
+        if (!_renderCache.ContainsKey(cacheKey))
+        {
+            _renderCache[cacheKey] = "1";
+            ctx.SetTitleColor("#00FFAA");
+            ctx.SetBackgroundColor("#06B6D4"); // Teal Cyan
+            ctx.SetBorder(_bordersEnabled, _defaultBorderColor, _borderThickness);
+            ctx.SetIcon(ClockIcon);
+            ctx.SetIconSize(_iconSize);
+        }
 
     }
 

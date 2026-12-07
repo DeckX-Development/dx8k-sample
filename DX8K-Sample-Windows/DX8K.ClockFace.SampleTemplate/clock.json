@@ -1,6 +1,6 @@
-{
+﻿{
   "$schema": "https://deckx.app/schemas/clock-face.schema.json",
-  "id": "com.dx8k.sample.clockface",
+  "id": "",
   "partnerId": "",
   "name": "Sample Standby Clock & Weather",
   "author": "DeckX Developer Community",

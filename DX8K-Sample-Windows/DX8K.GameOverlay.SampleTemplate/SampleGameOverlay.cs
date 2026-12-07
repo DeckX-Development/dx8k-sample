@@ -34,12 +34,6 @@ public class SampleGameOverlay : IDeckXGameOverlay
     private bool _cachedShowVram = true;
     private DateTime _lastSettingsCheck = DateTime.MinValue;
 
-    public string Id => "com.dx8k.sample.gameoverlay";
-    public string Name => "Cyber Neon Telemetry HUD";
-    public string Author => "DeckX Developer Community";
-    public string Version => "1.0.0";
-    public string Description => "High-performance gaming & hardware telemetry HUD plugin with real-time FPS, CPU/GPU thermal arc gauges, and integrated settings dialog.";
-
     public bool HasSettings => true;
     public event Action? SettingsSaved;
 

@@ -1,0 +1,23 @@
+{
+  "Plugin_Sample_Name": "DX8K ボタン プラグイン テンプレート",
+  "Plugin_Sample_Desc": "DeckX Control Studio用ボタンプラグインの参照テンプレート。",
+  "Plugin_Sample_Category": "ボタンプラグイン テンプレート",
+  "Plugin_Sample_Power": "サンプル: 電源トグル",
+  "Plugin_Sample_Power_Desc": "ON/OFF状態を切り替え、色やタイトルを同期します。",
+  "Plugin_Sample_Counter": "サンプル: タップ カウンター",
+  "Plugin_Sample_Counter_Desc": "タップ数をカウントしリアルタイムに表示します。",
+  "Plugin_Sample_ColorCycle": "サンプル: カラーサイクラー",
+  "Plugin_Sample_ColorCycle_Desc": "押すたびに鮮やかなカラーを順繰りに切り替えます。",
+  "Plugin_Sample_Clock": "サンプル: ライブクロック",
+  "Plugin_Sample_Clock_Desc": "ハードウェアボタン上で1秒ごとに時を刻むライブクロック。",
+  "Plugin_Sample_OpenUrl": "サンプル: Webリンクを開く",
+  "Plugin_Sample_OpenUrl_Desc": "UIを停止させずにWebリンクをブラウザで開きます。",
+  "Plugin_Sample_Hotkey": "サンプル: ホットキーマクロ",
+  "Plugin_Sample_Hotkey_Desc": "バックグラウンドでショートカットを実行します。",
+  "Plugin_Sample_Reset": "サンプル: 全リセット",
+  "Plugin_Sample_Reset_Desc": "すべてのサンプルの状態を初期値に戻します。",
+  "Plugin_Sample_Status": "サンプル: ステータスバッジ",
+  "Plugin_Sample_Status_Desc": "ハードウェアデッキ上にシステム状態をリアルタイム表示します。",
+  "Plugin_Sample_DevCheck": "サンプル: 開発者モード確認",
+  "Plugin_Sample_DevCheck_Desc": "拡張機能が開発者モードを確認し、ポップアップを表示する方法を実証します。"
+}

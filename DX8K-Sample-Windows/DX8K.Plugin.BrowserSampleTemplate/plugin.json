@@ -1,0 +1,168 @@
+﻿{
+  "id": "",
+  "partnerId": "",
+  "name": "Browser Bridge Sample Plugin",
+  "version": "1.0.0",
+  "author": "DeckX Developer",
+  "description": "Reference 8-button template demonstrating how to control any website via the DeckX Browser Bridge extension.",
+  "entryPoint": "DX8K.Plugin.BrowserSampleTemplate.dll",
+  "category": "Browser",
+  "targetDevices": [ "dx8k" ],
+  "targetOs": "all",
+  "supportedOs": [ "windows", "linux", "macos" ],
+  "requiresBrowserExtension": true,
+  "browserDomains": [],
+  "permissions": [ "browser" ],
+  "permissionReasons": {
+    "browser": "Connects to the DeckX Browser Bridge Chrome/Edge extension to execute user-triggered tab, media, and DOM actions on websites you allow."
+  },
+  "allowedDomains": [],
+  "actions": [
+    {
+      "id": "browser_sample.status",
+      "title": "Browser: Bridge Status",
+      "description": "Shows live connection status with DeckX Browser Bridge."
+    },
+    {
+      "id": "browser_sample.media_toggle",
+      "title": "Browser: Play / Pause",
+      "description": "Plays or pauses HTML5 video/audio on the active tab."
+    },
+    {
+      "id": "browser_sample.tab_mute",
+      "title": "Browser: Mute Tab",
+      "description": "Mutes or unmutes the active browser tab."
+    },
+    {
+      "id": "browser_sample.tab_reload",
+      "title": "Browser: Reload Tab",
+      "description": "Reloads the active browser tab."
+    },
+    {
+      "id": "browser_sample.dom_click",
+      "title": "Browser: Click Element",
+      "description": "Demonstrates dom.click on any allowed website."
+    },
+    {
+      "id": "browser_sample.dom_read",
+      "title": "Browser: Read Page Title",
+      "description": "Demonstrates dom.getText / tab.getActive on the active tab."
+    },
+    {
+      "id": "browser_sample.open_url",
+      "title": "Browser: Open URL",
+      "description": "Opens a URL in the browser via tab.open."
+    },
+    {
+      "id": "browser_sample.active_tab",
+      "title": "Browser: Active Tab Info",
+      "description": "Displays the active tab title."
+    }
+  ],
+  "defaultPage": {
+    "pageNumber": 1,
+    "hasCustomButtonTextColor": true,
+    "buttonTextColorHex": "#FFFFFF",
+    "hasButtonBorder": true,
+    "buttonBorderColorHex": "#27272A",
+    "buttonBorderWidth": 1.5,
+    "keys": [
+      {
+        "index": 1,
+        "title": "BRIDGE",
+        "actionType": "Browser: Bridge Status",
+        "pluginActionId": "browser_sample.status",
+        "pluginId": "",
+        "hasAction": true,
+        "showTitle": true,
+        "iconSize": 40,
+        "useCustomColor": true,
+        "customColorHex": "#18181B"
+      },
+      {
+        "index": 2,
+        "title": "PLAY/PAUSE",
+        "actionType": "Browser: Play / Pause",
+        "pluginActionId": "browser_sample.media_toggle",
+        "pluginId": "",
+        "hasAction": true,
+        "showTitle": true,
+        "iconSize": 40,
+        "useCustomColor": true,
+        "customColorHex": "#18181B"
+      },
+      {
+        "index": 3,
+        "title": "MUTE TAB",
+        "actionType": "Browser: Mute Tab",
+        "pluginActionId": "browser_sample.tab_mute",
+        "pluginId": "",
+        "hasAction": true,
+        "showTitle": true,
+        "iconSize": 40,
+        "useCustomColor": true,
+        "customColorHex": "#18181B"
+      },
+      {
+        "index": 4,
+        "title": "RELOAD",
+        "actionType": "Browser: Reload Tab",
+        "pluginActionId": "browser_sample.tab_reload",
+        "pluginId": "",
+        "hasAction": true,
+        "showTitle": true,
+        "iconSize": 40,
+        "useCustomColor": true,
+        "customColorHex": "#18181B"
+      },
+      {
+        "index": 5,
+        "title": "CLICK",
+        "actionType": "Browser: Click Element",
+        "pluginActionId": "browser_sample.dom_click",
+        "pluginId": "",
+        "hasAction": true,
+        "showTitle": true,
+        "iconSize": 40,
+        "useCustomColor": true,
+        "customColorHex": "#18181B"
+      },
+      {
+        "index": 6,
+        "title": "READ TEXT",
+        "actionType": "Browser: Read Page Title",
+        "pluginActionId": "browser_sample.dom_read",
+        "pluginId": "",
+        "hasAction": true,
+        "showTitle": true,
+        "iconSize": 40,
+        "useCustomColor": true,
+        "customColorHex": "#18181B"
+      },
+      {
+        "index": 7,
+        "title": "OPEN URL",
+        "actionType": "Browser: Open URL",
+        "pluginActionId": "browser_sample.open_url",
+        "pluginId": "",
+        "hasAction": true,
+        "showTitle": true,
+        "iconSize": 40,
+        "useCustomColor": true,
+        "customColorHex": "#18181B"
+      },
+      {
+        "index": 8,
+        "title": "ACTIVE TAB",
+        "actionType": "Browser: Active Tab Info",
+        "pluginActionId": "browser_sample.active_tab",
+        "pluginId": "",
+        "hasAction": true,
+        "showTitle": true,
+        "iconSize": 40,
+        "useCustomColor": true,
+        "customColorHex": "#18181B"
+      }
+    ]
+  }
+}

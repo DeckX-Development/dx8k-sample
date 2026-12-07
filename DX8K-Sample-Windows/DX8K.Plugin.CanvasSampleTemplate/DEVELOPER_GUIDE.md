@@ -7,7 +7,7 @@
 
 ---
 
-## 📑 Table of Contents
+## ?? Table of Contents
 1. [What is a DeckX Canvas Plugin?](#1-what-is-a-deckx-canvas-plugin)
 2. [Architectural Comparison: Button Plugin vs. Canvas Plugin](#2-architectural-comparison-button-plugin-vs-canvas-plugin)
 3. [Hardware & Screen Specifications](#3-hardware--screen-specifications)
@@ -29,7 +29,7 @@
 10. [Critical Performance & Serial USB Rules](#10-critical-performance--serial-usb-rules)
 11. [Step-by-Step: Creating Your Own Canvas Dashboard](#11-step-by-step-creating-your-own-canvas-dashboard)
 12. [Troubleshooting & Verification](#12-troubleshooting--verification)
-13. [Embedded Custom Settings UI (Pure C# — Zero XAML)](#13-embedded-custom-settings-ui-pure-c--zero-xaml)
+13. [Embedded Custom Settings UI (Pure C# ? Zero XAML)](#13-embedded-custom-settings-ui-pure-c--zero-xaml)
 
 ---
 
@@ -49,7 +49,7 @@ This allows developers to build:
 
 ## 2. Architectural Comparison: Button Plugin vs. Canvas Plugin
 
-| Feature | 🔲 Button Plugin (`IDeckXPlugin`) | 🎨 Canvas Plugin (`IDeckXCanvasPlugin`) |
+| Feature | ?? Button Plugin (`IDeckXPlugin`) | ?? Canvas Plugin (`IDeckXCanvasPlugin`) |
 | :--- | :--- | :--- |
 | **Display Area** | 8 individual button tiles in a 4x2 grid | Full-screen continuous 480x272 canvas |
 | **Rendering API** | High-level properties (`SetTitle`, `SetBackgroundColor`, `SetBorder`, `SetIcon`) | Direct 2D vector graphics via **SkiaSharp** (`SKCanvas`, `SKPaint`, `DrawArc`, `DrawPath`) |
@@ -63,16 +63,16 @@ This allows developers to build:
 ## 3. Hardware & Screen Specifications
 
 ```
-  0,0 ────────────────────────────────────────── 480,0
-   │                                               │
-   │      DECKX DX8K CAPACITIVE TOUCH SURFACE      │
-   │                                               │
-   │    • Native Resolution: 480 x 272 pixels      │
-   │    • Display Ratio: ~16:9 Landscape           │
-   │    • Color Depth: 16-bit / 24-bit TrueColor   │
-   │    • Touch Controller: Capacitive (Raw X, Y)  │
-   │                                               │
-  0,272 ──────────────────────────────────────── 480,272
+  0,0 ------------------------------------------ 480,0
+   ?                                               ?
+   ?      DECKX DX8K CAPACITIVE TOUCH SURFACE      ?
+   ?                                               ?
+   ?    ? Native Resolution: 480 x 272 pixels      ?
+   ?    ? Display Ratio: ~16:9 Landscape           ?
+   ?    ? Color Depth: 16-bit / 24-bit TrueColor   ?
+   ?    ? Touch Controller: Capacitive (Raw X, Y)  ?
+   ?                                               ?
+  0,272 ---------------------------------------- 480,272
 ```
 
 - **Screen Width:** `480` pixels
@@ -110,14 +110,14 @@ sequenceDiagram
 
 ```
 DX8K.Plugin.CanvasSampleTemplate/
-│
-├── DX8K.Plugin.CanvasSampleTemplate.csproj   # MSBuild SDK project with integrated auto-packer
-├── plugin.json                               # Manifest with "isCanvasPlugin": true
-├── CanvasSamplePlugin.cs                     # Core C# class implementing IDeckXCanvasPlugin
-├── README.md                                 # Quick-start summary
-├── DEVELOPER_GUIDE.md                        # This deep-dive architecture document
-├── DX8K_CanvasPlugin_Developer_Guide.pdf     # Graphical reference guide
-└── assets/                                   # (Optional) Bundled fonts, icons, or background PNGs
+?
++-- DX8K.Plugin.CanvasSampleTemplate.csproj   # MSBuild SDK project with integrated auto-packer
++-- plugin.json                               # Manifest with "isCanvasPlugin": true
++-- CanvasSamplePlugin.cs                     # Core C# class implementing IDeckXCanvasPlugin
++-- README.md                                 # Quick-start summary
++-- DEVELOPER_GUIDE.md                        # This deep-dive architecture document
++-- DX8K_CanvasPlugin_Developer_Guide.pdf     # Graphical reference guide
++-- assets/                                   # (Optional) Bundled fonts, icons, or background PNGs
 ```
 
 ---
@@ -136,8 +136,8 @@ The project file uses the **Microsoft.NET.Sdk** targeting `.net8.0` and referenc
   </PropertyGroup>
 
   <!-- Reference DeckX.Core for interfaces and SkiaSharp for 2D graphics -->
-  <ItemGroup Condition="!Exists('..\..\DeckX.Core\DeckX.Core.csproj')">
-    <PackageReference Include="DeckX.Core" Version="1.1.1">
+  <ItemGroup>
+    <PackageReference Include="DeckX.Core" Version="1.3.3">
       <PrivateAssets>all</PrivateAssets>
       <ExcludeAssets>runtime</ExcludeAssets>
     </PackageReference>
@@ -151,8 +151,8 @@ The project file uses the **Microsoft.NET.Sdk** targeting `.net8.0` and referenc
 ### Integrated Auto-Packer (`AutoPackageDeckXPlugin`)
 When you build the project (`dotnet build -c Release`):
 1. Compiles the plugin into `DX8K.Plugin.CanvasSampleTemplate.dll`.
-2. Packages `plugin.json` and the DLL into `releases/DX8K.Plugin.CanvasSampleTemplate.deckxplugin`.
-3. Installs directly into `%APPDATA%\DeckX\Plugins\com.dx8k.canvas.sampletemplate\` for instant testing in DeckX Control Studio.
+2. Creates a `releases/` folder inside your project directory and packages `releases/DX8K.Plugin.CanvasSampleTemplate.deckxplugin` (containing `plugin.json`, `.dll`, `assets/`, `locales/`, and `license/`).
+3. To test locally, enable **Developer Mode** in DeckX Settings and import the generated `.deckxplugin` file.
 
 ---
 
@@ -189,11 +189,44 @@ The manifest file explicitly informs DeckX that this is a **full-screen Canvas P
 > [!IMPORTANT]
 > The `"isCanvasPlugin": true` flag is mandatory. It tells the DeckX runtime engine to bypass the default 8-key button grid layout and render the plugin on the full hardware display buffer.
 
+### Complete `plugin.json` Field Reference
+
+| Field | Type | Description |
+| :--- | :--- | :--- |
+| `id` | `string` | Unique identifier. For **Marketplace / Partner Portal** submissions, you **must** use the package ID assigned by the **[DeckX Partner Portal](https://deckx.com.lk/partners)** (arbitrary custom IDs cannot be used for store releases). For **local development & sideloading**, you may use any custom reverse-DNS ID. Read automatically from manifest JSON (`DeckX.Core` `1.3.4+`). |
+| `partnerId` | `string` | Optional Partner Portal publisher ID (verified when publishing to DeckX Marketplace). |
+| `name` | `string` | Human-readable plugin name displayed in DeckX Control Studio. |
+| `version` | `string` | Semantic version (`Major.Minor.Patch`, e.g. `1.0.0`). |
+| `author` | `string` | Developer or organization name. |
+| `description` | `string` | Short summary shown in the plugin catalog and Marketplace. |
+| `category` | `string` | Sidebar category name (e.g. `Custom Dashboards`). |
+| `categoryIcon` | `string` | SVG path geometry string for the category icon. |
+| `pageShadeBgColorHex` | `string?` | Optional hex background color for the swipe-down Page Dropdown shade when this page is active. |
+| `pageShadeBorderColorHex` | `string?` | Optional hex border color for the selected tile in the Page Dropdown shade. |
+| `pageShadeTileBgColorHex` | `string?` | Optional hex tile background color for this page in the Page Dropdown shade. |
+| `pageShadeIconFullFill` | `bool?` | Optional override for full-fill icon rendering in the Page Dropdown shade. |
+| `pageShadeShowText` | `bool?` | Optional override for showing the page title in the Page Dropdown shade. |
+| `targetDevice` | `string` | Primary hardware model (`DX8K`). |
+| `supportedDevices` | `string[]` | List of supported hardware models (e.g. `["DX8K"]`). |
+| `assembly` | `string` | Exact filename of the compiled `.dll` (e.g. `DX8K.Plugin.CanvasSampleTemplate.dll`). |
+| `isCanvasPlugin` | `bool` | Must be `true` for 480x272 Virtual Canvas plugins (`IDeckXCanvasPlugin`). |
+| `hideActionItems` | `bool` | When `true`, hides the sub-action item list under the category header in the left sidebar (recommended for Canvas plugins). |
+| `settings` | `bool` | When `true`, enables the plugin's Settings UI button in DeckX Control Studio. |
+| `actions` | `object[]` | Action entries (`id`, `actionType`: `"Plugin:CanvasPage"`, `title`, `description`, `iconGeometry`, `category`). |
+| `targetOs` | `string` | Primary OS target (`"all"`, `"windows"`, `"linux"`, or `"macos"`). |
+| `supportedOs` | `string[]` | Supported OS list (`["windows", "linux", "macos"]`). |
+| `permissions` | `string[]` | Declared capabilities (e.g. `["network", "process", "filesystem"]`). Empty `[]` if none required. |
+| `permissionReasons` | `object` | Justification string for each declared permission (shown to users on install). |
+| `allowedDomains` | `string[]` | Network domains allowed when `"network"` permission is declared (e.g. `["api.example.com"]`). |
+
 ---
 
 ## 8. Deep Dive: Implementation (`CanvasSamplePlugin.cs`)
 
 ### The `IDeckXCanvasPlugin` Interface Contract
+
+> **Note (DeckX.Core 1.3.4+):** Plugin metadata (id, 
+ame, uthor, ersion, description, category, categoryIcon) is read automatically from plugin.json � you do not need to duplicate those properties in your C# class.
 
 ```csharp
 public interface IDeckXCanvasPlugin : IDeckXPlugin
@@ -213,7 +246,7 @@ public interface IDeckXCanvasPlugin : IDeckXPlugin
 
 DeckX supports two rendering modes for Canvas plugins:
 
-#### Mode 1: Event-Driven Rendering (`NeedsContinuousStream = false`) — **Recommended**
+#### Mode 1: Event-Driven Rendering (`NeedsContinuousStream = false`) ? **Recommended**
 ```csharp
 public int TargetFps => 1;
 public bool NeedsContinuousStream => false;
@@ -235,7 +268,7 @@ public bool NeedsContinuousStream => true;
 - The engine will call `RenderCanvas(...)` continuously at `TargetFps`.
 
 > [!NOTE]
-> **Multi-Device Broadcasting:** Whether you use `RequestRedraw?.Invoke()` (event-driven) or `NeedsContinuousStream = true`, DeckX Control Studio automatically streams the rendered 480×272 frame to **all** connected devices currently displaying your Canvas plugin page simultaneously.
+> **Multi-Device Broadcasting:** Whether you use `RequestRedraw?.Invoke()` (event-driven) or `NeedsContinuousStream = true`, DeckX Control Studio automatically streams the rendered 480?272 frame to **all** connected devices currently displaying your Canvas plugin page simultaneously.
 
 ---
 
@@ -294,24 +327,24 @@ public Task OnCanvasTouchAsync(CanvasTouchEventArgs e)
 
 The sample template provides a reference layout demonstrating 6 essential UI paradigms:
 
-![DECKX Canvas Studio — 6 Interactive Widgets](docs/canvas_widgets_preview.png)
+![DECKX Canvas Studio ? 6 Interactive Widgets](docs/canvas_widgets_preview.png)
 
 ```
-  ┌────────────────────────────────────────────────────────────────────────┐
-  │ DECKX CANVAS STUDIO      [DEV TEMPLATE]             ● 14:32:05 (Clock) │
-  ├────────────────────────────────────────────────────────────────────────┤
-  │ ┌───────────────┐  ┌───────────────────┐  ┌──────────────────────────┐ │
-  │ │ DEVICE POWER  │  │   RADIAL GAUGE    │  │ LIVE TELEMETRY (Graph)   │ │
-  │ │    ACTIVE     │  │        ╭─╮        │  │     ╭───────╮            │ │
-  │ │  [====(O)]    │  │       │68%│       │  │ ───╯         ╰───────●   │ │
-  │ └───────────────┘  │        ╰─╯        │  └──────────────────────────┘ │
-  │ ┌───────────────┐  │ Tap L/R to adjust │  ┌──────────────────────────┐ │
-  │ │ [-]   24  [+] │  └───────────────────┘  │ [CYCLE THEME COLOR]      │ │
-  │ │  (Counter)    │                         │ [RESET TO DEFAULTS]      │ │
-  │ └───────────────┘                         └──────────────────────────┘ │
-  ├────────────────────────────────────────────────────────────────────────┤
-  │ Full-Screen 480x272 Touch Surface — Tap any widget or button to interact│
-  └────────────────────────────────────────────────────────────────────────┘
+  +------------------------------------------------------------------------+
+  ? DECKX CANVAS STUDIO      [DEV TEMPLATE]             ? 14:32:05 (Clock) ?
+  +------------------------------------------------------------------------?
+  ? +---------------+  +-------------------+  +--------------------------+ ?
+  ? ? DEVICE POWER  ?  ?   RADIAL GAUGE    ?  ? LIVE TELEMETRY (Graph)   ? ?
+  ? ?    ACTIVE     ?  ?        ?-?        ?  ?     ?-------?            ? ?
+  ? ?  [====(O)]    ?  ?       ?68%?       ?  ? ---?         ?-------?   ? ?
+  ? +---------------+  ?        ?-?        ?  +--------------------------+ ?
+  ? +---------------+  ? Tap L/R to adjust ?  +--------------------------+ ?
+  ? ? [-]   24  [+] ?  +-------------------+  ? [CYCLE THEME COLOR]      ? ?
+  ? ?  (Counter)    ?                         ? [RESET TO DEFAULTS]      ? ?
+  ? +---------------+                         +--------------------------+ ?
+  +------------------------------------------------------------------------?
+  ? Full-Screen 480x272 Touch Surface ? Tap any widget or button to interact?
+  +------------------------------------------------------------------------+
 ```
 
 1. **Top Header Bar:** Global application title, dynamic accent tag badge, live digital clock (`DateTime.Now:HH:mm:ss`), and live pulsing status dot.
@@ -465,7 +498,7 @@ Open `CanvasSamplePlugin.cs` and rename the class to `AudioMixerPlugin`. Replace
 ```bash
 dotnet build -c Release
 ```
-Your plugin is automatically compiled, packaged into `releases/DX8K.Plugin.AudioMixer.deckxplugin`, and deployed to `%APPDATA%\DeckX\Plugins\com.mycompany.audiomixer\` for immediate testing in DeckX Control Studio!
+Your plugin is automatically compiled and packaged into `releases/DX8K.Plugin.AudioMixer.deckxplugin` inside your project folder for testing or publishing!
 
 ---
 
@@ -481,7 +514,7 @@ Your plugin is automatically compiled, packaged into `releases/DX8K.Plugin.Audio
 
 ---
 
-## 🌐 Multi-Language Localization (i18n) & Anti-Clipping Guidelines
+## ?? Multi-Language Localization (i18n) & Anti-Clipping Guidelines
 
 DeckX Control Studio includes built-in modular multi-language localization. Third-party developers can translate plugins, clock faces, and overlays without writing complex code.
 
@@ -489,14 +522,14 @@ DeckX Control Studio includes built-in modular multi-language localization. Thir
 Place your translation JSON dictionaries in a `locales/` directory inside your project:
 ```
 YourPluginProject/
-├── locales/
-│   ├── en.json      # English (Default)
-│   ├── si.json      # Sinhala (සිංහල)
-│   ├── ja.json      # Japanese (日本語)
-│   ├── de.json      # German (Deutsch)
-│   └── es.json      # Spanish (Español)
-├── plugin.json
-└── YourPlugin.cs
++-- locales/
+?   +-- en.json      # English (Default)
+?   +-- si.json      # Sinhala (?????)
+?   +-- ja.json      # Japanese (???)
+?   +-- de.json      # German (Deutsch)
+?   +-- es.json      # Spanish (Espa?ol)
++-- plugin.json
++-- YourPlugin.cs
 ```
 
 **Sample `locales/en.json`:**
@@ -510,8 +543,8 @@ YourPluginProject/
 **Sample `locales/si.json`:**
 ```json
 {
-  "Plugin_Power_Title": "පවර් ටොගල්",
-  "Plugin_Power_Desc": "සක්‍රිය/අක්‍රිය තත්ත්වය මාරු කරයි."
+  "Plugin_Power_Title": "???? ?????",
+  "Plugin_Power_Desc": "???????/??????? ??????? ???? ????."
 }
 ```
 
@@ -559,7 +592,7 @@ DeckX Control Studio verifies the target operating system before importing or lo
 
 ---
 
-## 🛠️ Developer Mode & Interactive Diagnostic CLI Console
+## ??? Developer Mode & Interactive Diagnostic CLI Console
 
 DeckX Control Studio includes a dedicated **Developer Mode** accessible via **Settings -> Developer Options**.
 
@@ -580,7 +613,7 @@ if (context.IsDeveloperMode)
 {
     // Developer Mode is ON: Execute diagnostic routines or verbose logging
     context.ShowPopup("Debug Info", "Running in Developer Mode.");
-    DeckX.Core.Services.DeveloperConsoleService.Log("Verbose diagnostics executed.", ConsoleLogLevel.Debug, "MyPlugin");
+    _context?.Log("[MyPlugin] Debug: Verbose diagnostics executed.");
 }
 else
 {
@@ -598,7 +631,7 @@ _context?.ShowPopup("Plugin Alert", "Action executed successfully!");
 
 ---
 
-## 13. Embedded Custom Settings UI (Pure C# — Zero XAML)
+## 13. Embedded Custom Settings UI (Pure C# ? Zero XAML)
 
 DeckX Studio allows Canvas Plugins to embed a live, interactive settings panel directly into the right sidebar of DeckX Studio when the canvas page is selected. This allows users to configure themes, live dashboard gauge values, refresh intervals, or API endpoints without opening any secondary popups.
 
@@ -679,7 +712,9 @@ When publishing to the **DeckX Partner Portal**, include these fields in your ro
 }
 ```
 
-- **`partnerId`**: Copy your **Partner ID** from the Partner Portal header. Both new submissions and updates validate that `partnerId` matches your authenticated Partner account.
+- **`partnerId`**: Create an account at **[DeckX Partner Portal](https://deckx.com.lk/partners)** (`https://deckx.com.lk/partners`), copy your **Partner ID** from the Partner Portal header, and set it in `plugin.json`. Both new submissions and updates validate that `partnerId` matches your authenticated Partner account.
+- **Update Version Before Publishing:** Always **increment `"version"`** in `plugin.json` (e.g., `"1.0.0"` ? `"1.0.1"`) before running `dotnet build -c Release` for a new publishable release.
+- **Category & Partner Review:** Upload the `.deckxplugin` package from your project's `releases/` folder under the appropriate **category** on **https://deckx.com.lk/partners**. Every release goes through a **Partner Review** before it is published publicly on the DeckX Marketplace.
 - **Auto-Detected Fields**: When you upload `.deckxplugin` / `.deckxclock` / `.deckxoverlay`, the Partner Portal automatically extracts `version` (locked/read-only), `targetDevice`, `targetOs` / `supportedOs`, `permissions`, `permissionReasons`, `allowedDomains`, and computes the SHA-256 digest.
 - **Organization Support Channel**: Configure your default Support Contact URL/Email and Button Label once in **Organization Profile** on the Partner Portal to auto-fill all submissions and updates.
 
@@ -695,3 +730,77 @@ When publishing to the **DeckX Partner Portal**, include these fields in your ro
 ### 4. Offline ECDSA Signing & Developer Mode Sideloading
 - Approved Marketplace downloads include an embedded PKZIP `DECKXSIG` ECDSA P-256 signature verified **100% offline** by DeckX Control Studio.
 - Unsigned local builds (e.g. direct Visual Studio builds) are **blocked** when Developer Mode is OFF. Enable **Developer Mode** in DeckX Settings to sideload unsigned local builds (displayed with an unofficial package warning).
+
+
+---
+
+## Page Dropdown Shade Styling (`plugin.json`)
+
+When your canvas plugin is applied to a page, you can pre-configure its **Swipe-Down Dropdown Shade** icon and colors in `plugin.json` (while applied, Page Settings lock to these values):
+
+- `categoryIcon` / `categoryIconGeometry` ? SVG path data for the dropdown tile icon.
+- `pageShadeBgColorHex` ? Dropdown panel background hex color (e.g. `"#08080A"`).
+- `pageShadeBorderColorHex` ? Selected tile border hex color (e.g. `"#FFFFFF"`).
+- `pageShadeTileBgColorHex` ? Tile button background hex color (e.g. `"#141416"`).
+- `pageShadeIconFullFill` ? `true` to fill the tile with the icon (`false` by default).
+- `pageShadeShowText` ? `true` to show the page name below the icon (`true` by default).
+
+
+---
+
+## DeckX.Core NuGet SDK & Local Testing (Developer Mode)
+
+- **Build Against Official `DeckX.Core` NuGet Package:** Every template builds against the official **[DeckX.Core NuGet package](https://www.nuget.org/packages/DeckX.Core/)** (`https://www.nuget.org/packages/DeckX.Core/`). Before building, **check for `DeckX.Core` NuGet updates** and update to the latest version (`dotnet add package DeckX.Core`) so your plugin uses the latest SDK APIs.
+- **Testing Local Builds Without `partnerId`:** Normal mode only imports signed releases published through the Partner Portal. To test unsigned local builds (without `partnerId` / Marketplace signing), open **Settings** in **DeckX Control Studio**, turn ON **Developer Mode** (and **Developer CLI** if you want real-time diagnostic logs), and then import your `.deckxplugin` from the project's `releases/` folder.
+
+---
+
+### Supported Permissions & Security Scanning
+Every sensitive capability detected in your compiled `.dll` by DeckX's pre-load binary scanner **must** be declared in `"permissions"` with a clear justification in `"permissionReasons"`:
+
+| Permission | Display Title | Detected APIs / Usage | Companion Manifest Field |
+| :--- | :--- | :--- | :--- |
+| `"network"` | Network & Internet Access | `HttpClient`, `HttpMessageInvoker`, `System.Net.Sockets`, `System.Net.WebSockets`, `WebClient`, `HttpWebRequest`, `WebRequest` | `"allowedDomains": [...]` |
+| `"process"` | Launch External Apps / Processes | `System.Diagnostics.Process` (launching/inspecting apps & URLs) | — |
+| `"filesystem"` | File System Access | `Environment.SpecialFolder`, `Environment.GetFolderPath`, `Path.GetTempPath`, `Path.GetTempFileName` (writing outside `_context.DataDirectory`) | `"externalDataPaths": [...]` |
+| `"bluetooth"` | Bluetooth Device Access | `Windows.Devices.Bluetooth`, `InTheHand.Net` | — |
+| `"registry"` | Windows Registry Access | `Microsoft.Win32.Registry` | — |
+| `"audio"` | Audio & Microphone Access | Audio output / microphone / sound capture capabilities | — |
+| `"input"` | Keyboard / Mouse Input Simulation | Simulating keyboard hotkeys, keystrokes, or mouse input | — |
+| `"browser"` | Browser Bridge Access | `BrowserBridgeService` (Chrome/Edge extension bridge) | `"requiresBrowserExtension": true`, `"browserDomains": [...]` |
+
+Example in `plugin.json`:
+```json
+"permissions": ["network", "process"],
+"permissionReasons": {
+  "network": "Fetches live status updates from api.example.com.",
+  "process": "Launches the companion desktop app when pressed."
+},
+"allowedDomains": ["api.example.com"]
+```
+
+### Partner Portal Categories
+When uploading to **[DeckX Partner Portal](https://deckx.com.lk/partners)**, select the category matching your package:
+- **Plugins** (`.deckxplugin` � 8-Button Grid & 480�272 Virtual Canvas)
+- **Game Overlays** (`.deckxoverlay` � Real-time Telemetry HUDs)
+- **Screensavers** (`.deckxclock` � Standby Clock & Weather Faces)
+- **Profiles** (Multi-page Action Packs)
+- **Icons** (Icon Packs)
+- **Backgrounds** (Wallpapers & Themes)
+- **Soundboards** (Audio Packs)
+
+> **Note (ctions in plugin.json):** For C# DLL plugins (IDeckXPlugin / IDeckXCanvasPlugin), actions are provided by GetActions() in C#, so "actions" in plugin.json is **optional** (only required for manifest-only JSON plugins without a .dll). For Canvas plugins with "isCanvasPlugin": true and "hideActionItems": true, DeckX registers the sidebar category even if ctions is omitted or empty.
+
+
+---
+
+## Data Storage, User Isolation & Backup Rules
+
+- **Always store all runtime data inside `_context.DataDirectory`** (`IDeckXPluginContext.DataDirectory`) � including settings JSON files, OAuth tokens, downloaded wallpapers/images, caches, and temporary files.
+- **Never** hardcode `%AppData%\DeckX\...`, `Documents`, or `%Temp%` paths.
+- Storing everything inside `_context.DataDirectory` guarantees:
+  1. **Per-User Account Isolation** (switching DeckX accounts never leaks or mixes plugin data).
+  2. **Automatic Backup & Restore** (everything inside `_context.DataDirectory` is included when the user runs **Export / Restore Backup**).
+  3. **Clean Uninstall** (removing the plugin removes all of its stored assets and temp files).
+- Use `_context.ResolveDataPath("settings.json")` to safely build paths inside `_context.DataDirectory` (prevents `..` path traversal).
+- **Need to write outside `_context.DataDirectory`?** You **must** declare `"filesystem"` in `"permissions"` and list the user-scoped paths in `"externalDataPaths"` inside `plugin.json` (only `%APPDATA%`, `%LOCALAPPDATA%`, `%TEMP%`, `%DOCUMENTS%`, `%USERPROFILE%` + subfolder are allowed). Undeclared external filesystem calls (`GetFolderPath`, `GetTempPath`) are flagged by Marketplace security preprocessing and DeckX Control Studio. Declared `externalDataPaths` are automatically included in **Export/Restore Backup** and cleaned up on **Uninstall**.

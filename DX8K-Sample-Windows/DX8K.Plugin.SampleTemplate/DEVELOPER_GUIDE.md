@@ -7,7 +7,7 @@
 
 ---
 
-## 📑 Table of Contents
+## ?? Table of Contents
 1. [Overview & Architectural Philosophy](#1-overview--architectural-philosophy)
 2. [High-Level Architecture & Communication Flow](#2-high-level-architecture--communication-flow)
 3. [Project Structure Anatomy](#3-project-structure-anatomy)
@@ -40,34 +40,34 @@ Plugins in DeckX are **dynamically loaded .NET 8 assemblies** that allow third-p
 - Display live PC telemetry (CPU/GPU stats, clocks, notifications, media metadata).
 
 ```
-   ┌────────────────────────────────────────────────────────┐
-   │                  PHYSICAL DX8K DECK                    │
-   │  ┌───────┐  ┌───────┐  ┌───────┐  ┌───────┐            │
-   │  │ KEY 1 │  │ KEY 2 │  │ KEY 3 │  │ KEY 4 │  (LCD/TFT) │
-   │  └───────┘  └───────┘  └───────┘  └───────┘            │
-   │  ┌───────┐  ┌───────┐  ┌───────┐  ┌───────┐            │
-   │  │ KEY 5 │  │ KEY 6 │  │ KEY 7 │  │ KEY 8 │            │
-   │  └───────┘  └───────┘  └───────┘  └───────┘            │
-   └───────────────────────────▲────────────────────────────┘
-                               │ USB Serial Packet Stream
-                               │ (Hardware Key Events & LCD Frame Buffers)
-   ┌───────────────────────────▼────────────────────────────┐
-   │                 DECKX CONTROL STUDIO                   │
-   │               (Host Application / Core)                │
-   │                                                        │
-   │   ┌────────────────────────────────────────────────┐   │
-   │   │               Plugin Loader Host               │   │
-   │   └───────────────────────▲────────────────────────┘   │
-   └───────────────────────────┼────────────────────────────┘
-                               │ In-Process Assembly Boundary
-   ┌───────────────────────────▼────────────────────────────┐
-   │              DX8K.Plugin.SampleTemplate                │
-   │            (Your Custom Plugin Assembly)               │
-   │                                                        │
-   │  • OnInitialize()          • OnActionTriggeredAsync()  │
-   │  • Render State Cache      • Background Task Workers   │
-   │  • Two-way Live Keys       • OnShutdown()              │
-   └────────────────────────────────────────────────────────┘
+   +--------------------------------------------------------+
+   ?                  PHYSICAL DX8K DECK                    ?
+   ?  +-------+  +-------+  +-------+  +-------+            ?
+   ?  ? KEY 1 ?  ? KEY 2 ?  ? KEY 3 ?  ? KEY 4 ?  (LCD/TFT) ?
+   ?  +-------+  +-------+  +-------+  +-------+            ?
+   ?  +-------+  +-------+  +-------+  +-------+            ?
+   ?  ? KEY 5 ?  ? KEY 6 ?  ? KEY 7 ?  ? KEY 8 ?            ?
+   ?  +-------+  +-------+  +-------+  +-------+            ?
+   +---------------------------?----------------------------+
+                               ? USB Serial Packet Stream
+                               ? (Hardware Key Events & LCD Frame Buffers)
+   +---------------------------?----------------------------+
+   ?                 DECKX CONTROL STUDIO                   ?
+   ?               (Host Application / Core)                ?
+   ?                                                        ?
+   ?   +------------------------------------------------+   ?
+   ?   ?               Plugin Loader Host               ?   ?
+   ?   +-----------------------?------------------------+   ?
+   +---------------------------+----------------------------+
+                               ? In-Process Assembly Boundary
+   +---------------------------?----------------------------+
+   ?              DX8K.Plugin.SampleTemplate                ?
+   ?            (Your Custom Plugin Assembly)               ?
+   ?                                                        ?
+   ?  ? OnInitialize()          ? OnActionTriggeredAsync()  ?
+   ?  ? Render State Cache      ? Background Task Workers   ?
+   ?  ? Two-way Live Keys       ? OnShutdown()              ?
+   +--------------------------------------------------------+
 ```
 
 ---
@@ -103,14 +103,14 @@ sequenceDiagram
 
 ```
 DX8K.Plugin.SampleTemplate/
-│
-├── DX8K.Plugin.SampleTemplate.csproj    # MSBuild SDK project with integrated auto-packer
-├── plugin.json                          # Plugin manifest, action declarations, and default layout
-├── SamplePlugin.cs                      # Core C# logic implementing IDeckXPlugin
-├── README.md                            # Quick-start summary
-├── DEVELOPER_GUIDE.md                   # This deep-dive architecture document
-├── DX8K_Plugin_Developer_Guide.pdf      # Graphical reference guide
-└── assets/                              # (Optional) External assets, images, or bundled dependencies
+?
++-- DX8K.Plugin.SampleTemplate.csproj    # MSBuild SDK project with integrated auto-packer
++-- plugin.json                          # Plugin manifest, action declarations, and default layout
++-- SamplePlugin.cs                      # Core C# logic implementing IDeckXPlugin
++-- README.md                            # Quick-start summary
++-- DEVELOPER_GUIDE.md                   # This deep-dive architecture document
++-- DX8K_Plugin_Developer_Guide.pdf      # Graphical reference guide
++-- assets/                              # (Optional) External assets, images, or bundled dependencies
 ```
 
 ---
@@ -129,16 +129,9 @@ The project file uses the **Microsoft.NET.Sdk** targeting `.net8.0`:
   </PropertyGroup>
 
   <!-- Dual-Resolution: References project in solution if present, or official NuGet package -->
-  <ItemGroup Condition="Exists('..\..\DeckX.Core\DeckX.Core.csproj')">
-    <ProjectReference Include="..\..\DeckX.Core\DeckX.Core.csproj">
-      <Private>false</Private>
-      <ExcludeAssets>runtime</ExcludeAssets>
-      <PrivateAssets>all</PrivateAssets>
-    </ProjectReference>
-  </ItemGroup>
-
-  <ItemGroup Condition="!Exists('..\..\DeckX.Core\DeckX.Core.csproj')">
-    <PackageReference Include="DeckX.Core" Version="1.1.1">
+  <!-- Reference official DeckX.Core SDK NuGet package (check for latest updates before building) -->
+  <ItemGroup>
+    <PackageReference Include="DeckX.Core" Version="1.3.3">
       <PrivateAssets>all</PrivateAssets>
       <ExcludeAssets>runtime</ExcludeAssets>
     </PackageReference>
@@ -156,11 +149,7 @@ The `.csproj` contains a custom MSBuild Target that triggers automatically after
    ```
    releases/DX8K.Plugin.SampleTemplate.deckxplugin
    ```
-4. **Installs for Live Testing:** It copies the plugin directly into:
-   ```
-   %APPDATA%\DeckX\Plugins\com.dx8k.sampletemplate\
-   ```
-   This means whenever you compile in your IDE, the latest version of your plugin is immediately ready for DeckX Control Studio without manual copying.
+   To test locally, enable **Developer Mode** in DeckX Settings and import the `.deckxplugin` file generated in your project's `releases/` folder.
 
 ---
 
@@ -184,12 +173,36 @@ The manifest file is the entry point that DeckX Control Studio parses to registe
 }
 ```
 
+### Complete `plugin.json` Field Reference
+
+| Field | Type | Description |
+| :--- | :--- | :--- |
+| `id` | `string` | Unique identifier. For **Marketplace / Partner Portal** submissions, you **must** use the package ID assigned by the **[DeckX Partner Portal](https://deckx.com.lk/partners)** (arbitrary custom IDs cannot be used for store releases). For **local development & sideloading**, you may use any custom reverse-DNS ID. Read automatically from manifest JSON (`DeckX.Core` `1.3.4+`). |
+| `partnerId` | `string` | Optional Partner Portal publisher ID (verified when publishing to DeckX Marketplace). |
+| `name` | `string` | Human-readable plugin name displayed in DeckX Control Studio. |
+| `version` | `string` | Semantic version (`Major.Minor.Patch`, e.g. `1.0.0`). |
+| `author` | `string` | Developer or organization name. |
+| `description` | `string` | Short summary shown in the plugin catalog and Marketplace. |
+| `category` | `string` | Sidebar category name for this plugin's actions. |
+| `categoryIcon` | `string` | SVG path geometry string for the category icon. |
+| `targetDevice` | `string` | Primary hardware model (`DX8K`). |
+| `supportedDevices` | `string[]` | List of supported hardware models (e.g. `["DX8K"]`). |
+| `assembly` | `string` | Filename of the compiled `.dll` (e.g. `DX8K.Plugin.SampleTemplate.dll`). |
+| `settings` | `bool` | When `true`, enables the plugin's Settings UI button in DeckX Control Studio. |
+| `actions` | `object[]` | Action buttons shown in the left sidebar (`id`, `title`, `description`, `iconGeometry`, `category`). |
+| `defaultPage` | `object` | Out-of-the-box 8-key page layout created on import (`pageName`, `wallpaperPath`, `backgroundColorHex`, `keys[]` with `index`, `title`, `actionType`, `pluginActionId`, `pluginId`, `hasAction`, `showTitle`, `iconSize`, `useCustomColor`, `customColorHex`, `hasCustomBorder`, `customBorderColorHex`, `customBorderWidth`). |
+| `targetOs` | `string` | Primary OS target (`"all"`, `"windows"`, `"linux"`, or `"macos"`). |
+| `supportedOs` | `string[]` | Supported OS list (`["windows", "linux", "macos"]`). |
+| `permissions` | `string[]` | Declared capabilities (e.g. `["process"]`, `["network"]`). |
+| `permissionReasons` | `object` | Justification string for each declared permission (shown to users on install). |
+| `allowedDomains` | `string[]` | Network domains allowed when `"network"` permission is declared (e.g. `["api.example.com"]`). |
+
 ### Key Properties:
-- **`id`**: Unique reverse-DNS identifier (e.g., `com.mycompany.myplugin`). Must match `IDeckXPlugin.Id`.
+- **`id`**: Unique reverse-DNS identifier (e.g., `com.mycompany.myplugin`). Defined in `plugin.json` (you don't need to duplicate it in C#).
 - **`assembly`**: The filename of the `.dll` produced by the C# compiler.
 - **`targetDevice`**: Hardware model targeted (`DX8K` for 8-key decks).
 - **`actions`**: The catalog of action buttons that appear in the DeckX Control Studio left sidebar for drag-and-drop customization.
-- **`defaultPage`**: Defines an out-of-the-box 8-key page layout created automatically when a user imports your `.deckxplugin`. You can specify `"wallpaperPath": "assets/wallpaper.png"` (480x272 px) to automatically bundle and apply a custom hardware LCD background.
+- **`defaultPage`**: Defines an out-of-the-box 8-key page layout created automatically when a user imports your `.deckxplugin`. You can specify `"wallpaperPath": "assets/wallpaper.png"` (480x272 px) to bundle a custom hardware LCD background, or `"backgroundColorHex": "#0F172A"` for a solid background color without a wallpaper.
 
 #### Custom Borders & Modern Styling in `defaultPage`:
 ```json
@@ -334,7 +347,7 @@ The template includes 8 distinct buttons demonstrating essential patterns:
 
 | Action ID | Action Title | Pattern Demonstrated |
 | :--- | :--- | :--- |
-| `sample.toggle_power` | **Power Toggle** | Dynamic ON/OFF state with real-time background color swapping (`#10B981` Emerald ↔ `#EF4444` Crimson) and white border sync. |
+| `sample.toggle_power` | **Power Toggle** | Dynamic ON/OFF state with real-time background color swapping (`#10B981` Emerald ? `#EF4444` Crimson) and white border sync. |
 | `sample.live_counter` | **Tap Counter** | High-frequency tap registration with immediate numeric LCD title update (`CLICKS: N`). |
 | `sample.color_cycle` | **Color Cycler** | Iterating through an array of brand hex colors on each hardware tap. |
 | `sample.live_clock` | **Live Clock Ticker** | Telemetry listener receiving 1-second ticks without user interaction (`DateTime.Now:HH:mm:ss`). |
@@ -467,10 +480,10 @@ Always offload disk I/O, database calls, network requests, and external process 
 ### Rule 2: Serial Flooding Prevention & Multi-Device Render Cache
 The DX8K connects via USB Serial (typically 115200 or higher baud rate). If your plugin fires 60 visual updates per second when values haven't changed, the USB serial buffer will choke, leading to hardware latency and dropped packets.
 
-#### ⚠️ Multi-Device Support Requirement
+#### ?? Multi-Device Support Requirement
 DeckX Control Studio supports **multiple simultaneous hardware controllers** (e.g. Device 1 on `COM8` and Device 2 on `COM6`). Because DeckX plugins are loaded as singletons shared across all connected devices:
 - **Never key your render cache solely by `ctx.KeyIndex`!**
-- If you index only by `ctx.KeyIndex`, updating a button on Device 1 will populate `_renderCache[0]`. When Device 2 attempts to render its button at index 0, it will find the state already in the cache and skip redrawing—leaving Device 2 out of sync!
+- If you index only by `ctx.KeyIndex`, updating a button on Device 1 will populate `_renderCache[0]`. When Device 2 attempts to render its button at index 0, it will find the state already in the cache and skip redrawing?leaving Device 2 out of sync!
 - **Always scope your cache key by `ctx.DeviceSerial` + `ctx.KeyIndex`**.
 
 `SamplePlugin.cs` implements a **Multi-Device Safe State Fingerprint Render Cache**:
@@ -550,7 +563,7 @@ Your package is automatically compiled and packaged into:
 ```
 releases/DeckX.Plugin.MyFeature.deckxplugin
 ```
-And copied to `%APPDATA%\DeckX\Plugins\com.myusername.myfeature\` for instant use in DeckX Control Studio!
+And is ready to import into **DeckX Control Studio** (with Developer Mode enabled) or upload to the Partner Portal!
 
 ---
 
@@ -565,7 +578,7 @@ And copied to `%APPDATA%\DeckX\Plugins\com.myusername.myfeature\` for instant us
 
 ---
 
-## 🌐 Multi-Language Localization (i18n) & Anti-Clipping Guidelines
+## ?? Multi-Language Localization (i18n) & Anti-Clipping Guidelines
 
 DeckX Control Studio includes built-in modular multi-language localization. Third-party developers can translate plugins, clock faces, and overlays without writing complex code.
 
@@ -573,14 +586,14 @@ DeckX Control Studio includes built-in modular multi-language localization. Thir
 Place your translation JSON dictionaries in a `locales/` directory inside your project:
 ```
 YourPluginProject/
-├── locales/
-│   ├── en.json      # English (Default)
-│   ├── si.json      # Sinhala (සිංහල)
-│   ├── ja.json      # Japanese (日本語)
-│   ├── de.json      # German (Deutsch)
-│   └── es.json      # Spanish (Español)
-├── plugin.json
-└── YourPlugin.cs
++-- locales/
+?   +-- en.json      # English (Default)
+?   +-- si.json      # Sinhala (?????)
+?   +-- ja.json      # Japanese (???)
+?   +-- de.json      # German (Deutsch)
+?   +-- es.json      # Spanish (Espa?ol)
++-- plugin.json
++-- YourPlugin.cs
 ```
 
 **Sample `locales/en.json`:**
@@ -594,8 +607,8 @@ YourPluginProject/
 **Sample `locales/si.json`:**
 ```json
 {
-  "Plugin_Power_Title": "පවර් ටොගල්",
-  "Plugin_Power_Desc": "සක්‍රිය/අක්‍රිය තත්ත්වය මාරු කරයි."
+  "Plugin_Power_Title": "???? ?????",
+  "Plugin_Power_Desc": "???????/??????? ??????? ???? ????."
 }
 ```
 
@@ -643,7 +656,7 @@ DeckX Control Studio verifies the target operating system before importing or lo
 
 ---
 
-## 🛠️ Developer Mode & Interactive Diagnostic CLI Console
+## ??? Developer Mode & Interactive Diagnostic CLI Console
 
 DeckX Control Studio includes a dedicated **Developer Mode** accessible via **Settings -> Developer Options**.
 
@@ -664,7 +677,7 @@ if (context.IsDeveloperMode)
 {
     // Developer Mode is ON: Execute diagnostic routines or verbose logging
     context.ShowPopup("Debug Info", "Running in Developer Mode.");
-    DeckX.Core.Services.DeveloperConsoleService.Log("Verbose diagnostics executed.", ConsoleLogLevel.Debug, "MyPlugin");
+    _context?.Log("[MyPlugin] Debug: Verbose diagnostics executed.");
 }
 else
 {
@@ -682,7 +695,7 @@ _context?.ShowPopup("Plugin Alert", "Action executed successfully!");
 
 ---
 
-## ⚙️ Embedded Custom Settings UI (Pure C# — Zero XAML)
+## ?? Embedded Custom Settings UI (Pure C# ? Zero XAML)
 
 DeckX Studio allows plugins to embed a rich, native settings view directly into the right sidebar panel when the plugin's dedicated page is active on the Control Pad.
 
@@ -764,7 +777,9 @@ When publishing to the **DeckX Partner Portal**, include these fields in your ro
 }
 ```
 
-- **`partnerId`**: Copy your **Partner ID** from the Partner Portal header. Both new submissions and updates validate that `partnerId` matches your authenticated Partner account.
+- **`partnerId`**: Create an account at **[DeckX Partner Portal](https://deckx.com.lk/partners)** (`https://deckx.com.lk/partners`), copy your **Partner ID** from the Partner Portal header, and set it in `plugin.json`. Both new submissions and updates validate that `partnerId` matches your authenticated Partner account.
+- **Update Version Before Publishing:** Always **increment `"version"`** in `plugin.json` (e.g., `"1.0.0"` ? `"1.0.1"`) before running `dotnet build -c Release` for a new publishable release.
+- **Category & Partner Review:** Upload the `.deckxplugin` package from your project's `releases/` folder under the appropriate **category** on **https://deckx.com.lk/partners**. Every release goes through a **Partner Review** before it is published publicly on the DeckX Marketplace.
 - **Auto-Detected Fields**: When you upload `.deckxplugin` / `.deckxclock` / `.deckxoverlay`, the Partner Portal automatically extracts `version` (locked/read-only), `targetDevice`, `targetOs` / `supportedOs`, `permissions`, `permissionReasons`, `allowedDomains`, and computes the SHA-256 digest.
 - **Organization Support Channel**: Configure your default Support Contact URL/Email and Button Label once in **Organization Profile** on the Partner Portal to auto-fill all submissions and updates.
 
@@ -780,3 +795,77 @@ When publishing to the **DeckX Partner Portal**, include these fields in your ro
 ### 4. Offline ECDSA Signing & Developer Mode Sideloading
 - Approved Marketplace downloads include an embedded PKZIP `DECKXSIG` ECDSA P-256 signature verified **100% offline** by DeckX Control Studio.
 - Unsigned local builds (e.g. direct Visual Studio builds) are **blocked** when Developer Mode is OFF. Enable **Developer Mode** in DeckX Settings to sideload unsigned local builds (displayed with an unofficial package warning).
+
+
+---
+
+## Page Dropdown Shade Styling (`plugin.json`)
+
+When your plugin is applied to a page, you can pre-configure its **Swipe-Down Dropdown Shade** icon and colors in `plugin.json` (while applied, Page Settings lock to these values):
+
+- `categoryIcon` / `categoryIconGeometry` ? SVG path data for the dropdown tile icon.
+- `pageShadeBgColorHex` ? Dropdown panel background hex color (e.g. `"#08080A"`).
+- `pageShadeBorderColorHex` ? Selected tile border hex color (e.g. `"#FFFFFF"`).
+- `pageShadeTileBgColorHex` ? Tile button background hex color (e.g. `"#141416"`).
+- `pageShadeIconFullFill` ? `true` to fill the tile with the icon (`false` by default).
+- `pageShadeShowText` ? `true` to show the page name below the icon (`true` by default).
+
+
+---
+
+## DeckX.Core NuGet SDK & Local Testing (Developer Mode)
+
+- **Build Against Official `DeckX.Core` NuGet Package:** Every template builds against the official **[DeckX.Core NuGet package](https://www.nuget.org/packages/DeckX.Core/)** (`https://www.nuget.org/packages/DeckX.Core/`). Before building, **check for `DeckX.Core` NuGet updates** and update to the latest version (`dotnet add package DeckX.Core`) so your plugin uses the latest SDK APIs.
+- **Testing Local Builds Without `partnerId`:** Normal mode only imports signed releases published through the Partner Portal. To test unsigned local builds (without `partnerId` / Marketplace signing), open **Settings** in **DeckX Control Studio**, turn ON **Developer Mode** (and **Developer CLI** if you want real-time diagnostic logs), and then import your `.deckxplugin` from the project's `releases/` folder.
+
+---
+
+### Supported Permissions & Security Scanning
+Every sensitive capability detected in your compiled `.dll` by DeckX's pre-load binary scanner **must** be declared in `"permissions"` with a clear justification in `"permissionReasons"`:
+
+| Permission | Display Title | Detected APIs / Usage | Companion Manifest Field |
+| :--- | :--- | :--- | :--- |
+| `"network"` | Network & Internet Access | `HttpClient`, `HttpMessageInvoker`, `System.Net.Sockets`, `System.Net.WebSockets`, `WebClient`, `HttpWebRequest`, `WebRequest` | `"allowedDomains": [...]` |
+| `"process"` | Launch External Apps / Processes | `System.Diagnostics.Process` (launching/inspecting apps & URLs) | — |
+| `"filesystem"` | File System Access | `Environment.SpecialFolder`, `Environment.GetFolderPath`, `Path.GetTempPath`, `Path.GetTempFileName` (writing outside `_context.DataDirectory`) | `"externalDataPaths": [...]` |
+| `"bluetooth"` | Bluetooth Device Access | `Windows.Devices.Bluetooth`, `InTheHand.Net` | — |
+| `"registry"` | Windows Registry Access | `Microsoft.Win32.Registry` | — |
+| `"audio"` | Audio & Microphone Access | Audio output / microphone / sound capture capabilities | — |
+| `"input"` | Keyboard / Mouse Input Simulation | Simulating keyboard hotkeys, keystrokes, or mouse input | — |
+| `"browser"` | Browser Bridge Access | `BrowserBridgeService` (Chrome/Edge extension bridge) | `"requiresBrowserExtension": true`, `"browserDomains": [...]` |
+
+Example in `plugin.json`:
+```json
+"permissions": ["network", "process"],
+"permissionReasons": {
+  "network": "Fetches live status updates from api.example.com.",
+  "process": "Launches the companion desktop app when pressed."
+},
+"allowedDomains": ["api.example.com"]
+```
+
+### Partner Portal Categories
+When uploading to **[DeckX Partner Portal](https://deckx.com.lk/partners)**, select the category matching your package:
+- **Plugins** (`.deckxplugin` � 8-Button Grid & 480�272 Virtual Canvas)
+- **Game Overlays** (`.deckxoverlay` � Real-time Telemetry HUDs)
+- **Screensavers** (`.deckxclock` � Standby Clock & Weather Faces)
+- **Profiles** (Multi-page Action Packs)
+- **Icons** (Icon Packs)
+- **Backgrounds** (Wallpapers & Themes)
+- **Soundboards** (Audio Packs)
+
+> **Note (ctions in plugin.json):** For C# DLL plugins (IDeckXPlugin / IDeckXCanvasPlugin), actions are provided by GetActions() in C#, so "actions" in plugin.json is **optional** (only required for manifest-only JSON plugins without a .dll). For Canvas plugins with "isCanvasPlugin": true and "hideActionItems": true, DeckX registers the sidebar category even if ctions is omitted or empty.
+
+
+---
+
+## Data Storage, User Isolation & Backup Rules
+
+- **Always store all runtime data inside `_context.DataDirectory`** (`IDeckXPluginContext.DataDirectory`) � including settings JSON files, OAuth tokens, downloaded wallpapers/images, caches, and temporary files.
+- **Never** hardcode `%AppData%\DeckX\...`, `Documents`, or `%Temp%` paths.
+- Storing everything inside `_context.DataDirectory` guarantees:
+  1. **Per-User Account Isolation** (switching DeckX accounts never leaks or mixes plugin data).
+  2. **Automatic Backup & Restore** (everything inside `_context.DataDirectory` is included when the user runs **Export / Restore Backup**).
+  3. **Clean Uninstall** (removing the plugin removes all of its stored assets and temp files).
+- Use `_context.ResolveDataPath("settings.json")` to safely build paths inside `_context.DataDirectory` (prevents `..` path traversal).
+- **Need to write outside `_context.DataDirectory`?** You **must** declare `"filesystem"` in `"permissions"` and list the user-scoped paths in `"externalDataPaths"` inside `plugin.json` (only `%APPDATA%`, `%LOCALAPPDATA%`, `%TEMP%`, `%DOCUMENTS%`, `%USERPROFILE%` + subfolder are allowed). Undeclared external filesystem calls (`GetFolderPath`, `GetTempPath`) are flagged by Marketplace security preprocessing and DeckX Control Studio. Declared `externalDataPaths` are automatically included in **Export/Restore Backup** and cleaned up on **Uninstall**.

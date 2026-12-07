@@ -1,0 +1,23 @@
+{
+  "Plugin_Sample_Name": "Plantilla de Plugin de Botón DX8K",
+  "Plugin_Sample_Desc": "Plantilla de referencia para crear plugins de botones personalizables para DeckX Control Studio.",
+  "Plugin_Sample_Category": "Plantillas de Plugins de Botón",
+  "Plugin_Sample_Power": "Ejemplo: Interruptor de Encendido",
+  "Plugin_Sample_Power_Desc": "Alterna encendido/apagado con sincronización dinámica de color y título.",
+  "Plugin_Sample_Counter": "Ejemplo: Contador de Pulsaciones",
+  "Plugin_Sample_Counter_Desc": "Cuenta las pulsaciones y actualiza la etiqueta en tiempo real.",
+  "Plugin_Sample_ColorCycle": "Ejemplo: Ciclo de Colores",
+  "Plugin_Sample_ColorCycle_Desc": "Cambia cíclicamente entre colores vibrantes con cada pulsación.",
+  "Plugin_Sample_Clock": "Ejemplo: Reloj en Vivo",
+  "Plugin_Sample_Clock_Desc": "Reloj en tiempo real de 1 segundo directamente en el botón físico.",
+  "Plugin_Sample_OpenUrl": "Ejemplo: Abrir Enlace Web",
+  "Plugin_Sample_OpenUrl_Desc": "Abre un enlace web en el navegador de forma asíncrona.",
+  "Plugin_Sample_Hotkey": "Ejemplo: Macro de Teclas",
+  "Plugin_Sample_Hotkey_Desc": "Simula una combinación de teclas en segundo plano.",
+  "Plugin_Sample_Reset": "Ejemplo: Restablecer Todo",
+  "Plugin_Sample_Reset_Desc": "Restablece todos los estados del plugin a los valores predeterminados.",
+  "Plugin_Sample_Status": "Ejemplo: Insignia de Estado",
+  "Plugin_Sample_Status_Desc": "Muestra el estado del sistema/plugin en el panel físico.",
+  "Plugin_Sample_DevCheck": "Ejemplo: Verificación Modo Dev",
+  "Plugin_Sample_DevCheck_Desc": "Demuestra cómo una extensión verifica el Modo Desarrollador y muestra una alerta."
+}

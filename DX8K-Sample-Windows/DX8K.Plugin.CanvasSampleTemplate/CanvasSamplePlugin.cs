@@ -21,16 +21,7 @@ namespace DX8K.Plugin.CanvasSampleTemplate;
 /// </summary>
 public class CanvasSamplePlugin : IDeckXCanvasPlugin, IDisposable
 {
-    // =========================================================================
-    // 1. Plugin Metadata & Properties
-    // =========================================================================
-    public string Id => "com.dx8k.canvas.sampletemplate";
-    public string Name => "DX8K Live Stream Chat Canvas";
-    public string Author => "Nactro Development Team";
-    public string Version => "1.1.0";
-    public string Description => "Real-time Live Stream Chat HUD for YouTube, Twitch, and Kick on the DX8K 480x272 screen.";
-    public string Category => "Custom Dashboards";
-    public string CategoryIconGeometry => "M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0-2-.9-2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z";
+    private const string ChatCategoryIcon = "M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0-2-.9-2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z";
 
     public int TargetFps => 1;
     public bool NeedsContinuousStream => false;
@@ -146,9 +137,7 @@ public class CanvasSamplePlugin : IDeckXCanvasPlugin, IDisposable
                 ActionType = "Plugin:CanvasPage",
                 Title = "Live Stream Chat HUD",
                 Description = "Real-time Live Stream Chat (YouTube, Twitch, Kick) for DeckX DX8K.",
-                IconGeometry = CategoryIconGeometry,
-                Category = Category,
-                PluginId = Id
+                IconGeometry = ChatCategoryIcon
             },
             new ActionItemModel
             {
@@ -156,9 +145,7 @@ public class CanvasSamplePlugin : IDeckXCanvasPlugin, IDisposable
                 ActionType = "Plugin:CanvasPage",
                 Title = "Live Stream Chat HUD",
                 Description = "Real-time Live Stream Chat (YouTube, Twitch, Kick) for DeckX DX8K.",
-                IconGeometry = CategoryIconGeometry,
-                Category = Category,
-                PluginId = Id
+                IconGeometry = ChatCategoryIcon
             }
         };
     }
@@ -189,7 +176,8 @@ public class CanvasSamplePlugin : IDeckXCanvasPlugin, IDisposable
 
     private string GetSettingsFilePath()
     {
-        string dir = _context?.DataDirectory ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "DeckX", "Plugins", Id);
+        if (_context != null) return _context.ResolveDataPath("chat_settings.json");
+        string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "DeckX", "Plugins", "com.dx8k.canvas.sampletemplate", "data");
         Directory.CreateDirectory(dir);
         return Path.Combine(dir, "chat_settings.json");
     }

@@ -1,0 +1,23 @@
+{
+  "Plugin_Sample_Name": "DX8K Tasten-Plugin-Vorlage",
+  "Plugin_Sample_Desc": "Referenzvorlage zum Erstellen anpassbarer Tasten-Plugins für DeckX Control Studio.",
+  "Plugin_Sample_Category": "Tasten-Plugin-Vorlagen",
+  "Plugin_Sample_Power": "Beispiel: Ein/Aus-Umschalter",
+  "Plugin_Sample_Power_Desc": "Schaltet EIN/AUS mit dynamischer Farb- und Titelsynchronisierung.",
+  "Plugin_Sample_Counter": "Beispiel: Tastenzähler",
+  "Plugin_Sample_Counter_Desc": "Zählt Tastendrücke in Echtzeit.",
+  "Plugin_Sample_ColorCycle": "Beispiel: Farbwechsler",
+  "Plugin_Sample_ColorCycle_Desc": "Wechselt bei jedem Drücken durch dynamische Farben.",
+  "Plugin_Sample_Clock": "Beispiel: Live-Uhr-Ticker",
+  "Plugin_Sample_Clock_Desc": "1-Sekunden-Live-Uhr direkt auf der Taste.",
+  "Plugin_Sample_OpenUrl": "Beispiel: Weblink öffnen",
+  "Plugin_Sample_OpenUrl_Desc": "Öffnet einen Weblink asynchron im Standardbrowser.",
+  "Plugin_Sample_Hotkey": "Beispiel: Hotkey-Makro",
+  "Plugin_Sample_Hotkey_Desc": "Führt Tastenkombinationen im Hintergrund aus.",
+  "Plugin_Sample_Reset": "Beispiel: Alles zurücksetzen",
+  "Plugin_Sample_Reset_Desc": "Setzt alle Beispielzustände auf Standard zurück.",
+  "Plugin_Sample_Status": "Beispiel: Statusabzeichen",
+  "Plugin_Sample_Status_Desc": "Zeigt den System- oder Plugin-Status auf dem Deck an.",
+  "Plugin_Sample_DevCheck": "Beispiel: Entwicklermodus-Prüfung",
+  "Plugin_Sample_DevCheck_Desc": "Zeigt, wie eine Erweiterung den Entwicklermodus prüft und ein Popup anzeigt."
+}

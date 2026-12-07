@@ -20,12 +20,6 @@ public class SampleClockFace : IDeckXClockFace
     private string _cachedAccentColor = "#00FFCC";
     private DateTime _lastSettingsCheck = DateTime.MinValue;
 
-    public string Id => "com.dx8k.sample.clockface";
-    public string Name => "Sample Standby Clock & Weather";
-    public string Author => "DeckX Developer Community";
-    public string Version => "1.0.0";
-    public string Description => "Standalone clock & weather standby face implemented as a single C# DLL plugin with integrated Settings UI window.";
-
     /// <summary>
     /// Controls whether the Settings (⚙) button appears on this clock face card in DeckX Studio.
     /// </summary>

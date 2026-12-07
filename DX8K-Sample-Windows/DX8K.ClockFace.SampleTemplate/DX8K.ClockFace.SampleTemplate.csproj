@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
 
 
@@ -20,16 +20,9 @@
 
 
 
-  <!-- Reference official DeckX.Core SDK (local project reference in repo, NuGet package for external developers) -->
-  <ItemGroup Condition="Exists('..\..\DeckX.Core\DeckX.Core.csproj')">
-    <ProjectReference Include="..\..\DeckX.Core\DeckX.Core.csproj">
-      <Private>false</Private>
-      <ExcludeAssets>runtime</ExcludeAssets>
-      <PrivateAssets>all</PrivateAssets>
-    </ProjectReference>
-  </ItemGroup>
-  <ItemGroup Condition="!Exists('..\..\DeckX.Core\DeckX.Core.csproj')">
-    <PackageReference Include="DeckX.Core" Version="1.3.1">
+  <!-- Reference official DeckX.Core SDK NuGet package (check for latest updates before building) -->
+  <ItemGroup>
+    <PackageReference Include="DeckX.Core" Version="1.3.4">
       <PrivateAssets>all</PrivateAssets>
       <ExcludeAssets>runtime</ExcludeAssets>
     </PackageReference>
@@ -49,6 +42,19 @@
 
 
 
+  <Target Name="ValidatePreviewImage" BeforeTargets="Build">
+    <Error Condition="!Exists('$(ProjectDir)clock.json')"
+           Text="clock.json is required for this Clock Face template. Place clock.json in the project root before building." />
+    <Error Condition="!Exists('$(ProjectDir)preview.png')"
+           Text="preview.png is required for this Clock Face template. Place preview.png in the project root before building." />
+    <Warning Condition="!Exists('$(ProjectDir)license')"
+             Text="license/ folder not found. Marketplace submissions require bundled license terms (e.g. license/LICENSE.txt)." />
+    <Warning Condition="!Exists('$(ProjectDir)README.md')"
+             Text="README.md not found. Partner Portal uses README.md to auto-fill Full Overview / Description." />
+    <Warning Condition="!Exists('$(ProjectDir)CHANGELOG.md')"
+             Text="CHANGELOG.md not found. Partner Portal uses CHANGELOG.md to auto-fill Release Notes." />
+  </Target>
+
   <!-- Auto-Package into .deckxclock automatically on every Build / VS Code run -->
 
   <Target Name="AutoPackageDeckXClock" AfterTargets="Build">
@@ -56,14 +62,9 @@
     <PropertyGroup>
 
       <StagingDir>$(ProjectDir)bin\staging\</StagingDir>
-
-      <OutputDir Condition="Exists('$(ProjectDir)..\..\releases\')">$(ProjectDir)..\..\releases\</OutputDir>
-
-      <OutputDir Condition="!Exists('$(ProjectDir)..\..\releases\')">$(ProjectDir)releases\</OutputDir>
+      <OutputDir>$(ProjectDir)releases\</OutputDir>
 
       <PackageOutputFile>$(OutputDir)DX8K.ClockFace.SampleTemplate.deckxclock</PackageOutputFile>
-
-      <AppDataClockDir>$(AppData)\DeckX\devices\control_pad\dx8k\screensaver\clock_faces\com.dx8k.sample.clockface\</AppDataClockDir>
 
     </PropertyGroup>
 
@@ -83,11 +84,13 @@
 
     <!-- 2. Copy manifest, binary DLL, pdb, settings, and preview -->
 
-    <Copy SourceFiles="$(ProjectDir)clock.json" DestinationFolder="$(StagingDir)" Condition="Exists('$(ProjectDir)clock.json')" />
+    <Copy SourceFiles="$(ProjectDir)clock.json" DestinationFolder="$(StagingDir)" />
+    <Copy SourceFiles="$(ProjectDir)README.md" DestinationFolder="$(StagingDir)" Condition="Exists('$(ProjectDir)README.md')" />
+    <Copy SourceFiles="$(ProjectDir)CHANGELOG.md" DestinationFolder="$(StagingDir)" Condition="Exists('$(ProjectDir)CHANGELOG.md')" />
 
     <Copy SourceFiles="$(ProjectDir)settings.json" DestinationFolder="$(StagingDir)" Condition="Exists('$(ProjectDir)settings.json')" />
 
-    <Copy SourceFiles="$(ProjectDir)preview.png" DestinationFolder="$(StagingDir)" Condition="Exists('$(ProjectDir)preview.png')" />
+    <Copy SourceFiles="$(ProjectDir)preview.png" DestinationFolder="$(StagingDir)" />
 
     <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(StagingDir)" />
 
@@ -115,25 +118,9 @@
 
 
 
-    <!-- 5. Deploy directly into DeckX AppData for 1-click live testing -->
-
-    <MakeDir Directories="$(AppDataClockDir)" />
-
-    <Copy SourceFiles="$(ProjectDir)clock.json" DestinationFolder="$(AppDataClockDir)" ContinueOnError="true" Retries="0" RetryDelayMilliseconds="0" />
-
-    <Copy SourceFiles="$(ProjectDir)settings.json" DestinationFolder="$(AppDataClockDir)" ContinueOnError="true" Retries="0" RetryDelayMilliseconds="0" />
-
-    <Copy SourceFiles="$(ProjectDir)preview.png" DestinationFolder="$(AppDataClockDir)" ContinueOnError="true" Retries="0" RetryDelayMilliseconds="0" />
-
-    <Copy SourceFiles="@(LicenseFiles)" DestinationFiles="@(LicenseFiles->'$(AppDataClockDir)license\%(RecursiveDir)%(Filename)%(Extension)')" Condition="Exists('license')" ContinueOnError="true" Retries="0" RetryDelayMilliseconds="0" />
-
-    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(AppDataClockDir)" ContinueOnError="true" Retries="0" RetryDelayMilliseconds="0" />
-
-    <Copy SourceFiles="$(TargetDir)$(TargetName).pdb" DestinationFolder="$(AppDataClockDir)" Condition="Exists('$(TargetDir)$(TargetName).pdb')" ContinueOnError="true" Retries="0" RetryDelayMilliseconds="0" />
 
 
-
-    <Message Importance="high" Text="=== [DeckX Auto-Packer] SUCCESS: Created $(PackageOutputFile) &amp; Deployed to DeckX Studio! ===" />
+    <Message Importance="high" Text="=== [DeckX Auto-Packer] SUCCESS: Created $(PackageOutputFile) ===" />
 
   </Target>
 

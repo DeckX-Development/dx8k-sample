@@ -1,4 +1,4 @@
-# DX8K Game Overlay & Telemetry HUD Architecture & Developer Deep Dive
+﻿# DX8K Game Overlay & Telemetry HUD Architecture & Developer Deep Dive
 
 > **Target Platform:** DeckX Control Studio (.NET 8 / SkiaSharp 2D Graphics / DX8K Hardware Deck)  
 > **Package / Library:** `DeckX.Core` (v1.1.1+)  
@@ -141,29 +141,27 @@ The project targets `.net8.0-windows` with `<UseWindowsForms>true</UseWindowsFor
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
   </PropertyGroup>
 
-  <ItemGroup Condition="!Exists('..\..\DeckX.Core\DeckX.Core.csproj')">
-    <PackageReference Include="DeckX.Core" Version="1.1.1">
+  <ItemGroup>
+    <PackageReference Include="DeckX.Core" Version="1.3.3">
       <PrivateAssets>all</PrivateAssets>
       <ExcludeAssets>runtime</ExcludeAssets>
     </PackageReference>
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="SkiaSharp" Version="2.88.8" />
+    <PackageReference Include="SkiaSharp" Version="2.88.9" />
   </ItemGroup>
 ```
 
 ### Auto-Packer Target (`AutoPackageDeckXOverlay`)
 Upon running `dotnet build -c Release`:
 1. Compiles your C# code into `DX8K.GameOverlay.SampleTemplate.dll`.
-2. Packages `overlay.json`, `settings.json`, `preview.png`, and the DLL into `bin\staging\`.
-3. Compresses the directory into:
+2. Packages `overlay.json`, `settings.json`, `preview.png`, `locales/`, `license/`, and the DLL into `bin\staging\`.
+3. Creates a `releases/` folder inside your project directory and packages:
    ```
    releases/DX8K.GameOverlay.SampleTemplate.deckxoverlay
    ```
-4. **Instant Hot-Reload Deployment:** Deploys directly into:
-   - `%APPDATA%\DeckX\devices\control_pad\dx8k\game_overlays\com.dx8k.sample.gameoverlay\`
-   - `%APPDATA%\DeckX\DX8K\game_overlays\`
+   To test locally, enable **Developer Mode** in DeckX Settings and import the `.deckxoverlay` file in DeckX Control Studio.
 
 ---
 
@@ -190,11 +188,29 @@ Upon running `dotnet build -c Release`:
 }
 ```
 
-### Key Properties:
-- **`id`**: Unique reverse-DNS identifier (e.g., `com.dx8k.sample.gameoverlay`). Must match `IDeckXGameOverlay.Id`.
-- **`assembly`**: The exact output filename of your compiled DLL.
-- **`settings`**: When `true`, DeckX displays the ⚙ gear button on the card.
-- **`resolution`**: The native drawing canvas dimension (`480x272`).
+### Complete `overlay.json` Field Reference
+
+| Field | Type | Description |
+| :--- | :--- | :--- |
+| `$schema` | `string` | JSON schema URI (`https://deckx.app/schemas/game-overlay.schema.json`) for IDE validation & autocomplete. |
+| `id` | `string` | Unique identifier. For **Marketplace / Partner Portal** submissions, you **must** use the package ID assigned by the **[DeckX Partner Portal](https://deckx.com.lk/partners)** (arbitrary custom IDs cannot be used for store releases). For **local development & sideloading**, you may use any custom reverse-DNS ID. Read automatically from manifest JSON (`DeckX.Core` `1.3.4+`). |
+| `partnerId` | `string` | Optional Partner Portal publisher ID (verified when publishing to DeckX Marketplace). |
+| `name` | `string` | Display name shown in the Game Overlay gallery. |
+| `author` | `string` | Developer or organization name. |
+| `version` | `string` | Semantic version (`Major.Minor.Patch`, e.g. `1.0.0`). |
+| `description` | `string` | Short summary of the HUD overlay features. |
+| `assembly` | `string` | Exact filename of the compiled `.dll` (e.g. `DX8K.GameOverlay.SampleTemplate.dll`). |
+| `preview` | `string` | Relative path to the preview thumbnail image (`preview.png`). |
+| `settings` | `bool` | When `true`, DeckX displays the ⚙ gear button on the gallery card to call `OpenSettings()`. |
+| `layout` | `string` | Layout mode (`"custom"` for C# SkiaSharp-rendered overlays). |
+| `targetDevice` | `string` | Intended hardware deck model (`DX8K`). |
+| `resolution` | `object` | Native drawing canvas dimensions (`width`: `480`, `height`: `272`). |
+| `tags` | `string[]` | Search/filter keywords for the gallery and Marketplace (e.g. `["game", "overlay", "hud", "telemetry"]`). |
+| `targetOs` | `string` | Primary OS target (`"windows"`, `"linux"`, `"macos"`, or `"all"`). |
+| `supportedOs` | `string[]` | Supported OS list (e.g. `["windows"]`). |
+| `permissions` | `string[]` | Declared capabilities (empty `[]` if using only built-in `GameOverlayTelemetryData`). |
+| `permissionReasons` | `object` | Justification string for each declared permission (shown to users on install). |
+| `allowedDomains` | `string[]` | Network domains allowed when `"network"` permission is declared (empty `[]` if unused). |
 
 ---
 
@@ -514,11 +530,7 @@ The auto-packer builds:
 ```
 releases/DX8K.GameOverlay.SimRacing.deckxoverlay
 ```
-And deploys directly into:
-```
-%APPDATA%\DeckX\devices\control_pad\dx8k\game_overlays\com.myusername.simracing\
-```
-Open **DeckX Control Studio**, navigate to **Game Overlays & Telemetry**, and click **Apply**!
+Open **DeckX Control Studio** (with Developer Mode enabled for unsigned local builds), import the `.deckxoverlay` package, navigate to **Game Overlays & Telemetry**, and click **Apply**!
 
 ---
 
@@ -633,7 +645,7 @@ if (context.IsDeveloperMode)
 {
     // Developer Mode is ON: Execute diagnostic routines or verbose logging
     context.ShowPopup("Debug Info", "Running in Developer Mode.");
-    DeckX.Core.Services.DeveloperConsoleService.Log("Verbose diagnostics executed.", ConsoleLogLevel.Debug, "MyPlugin");
+    System.Diagnostics.Debug.WriteLine("[Plugin:MyOverlay] Debug: Verbose diagnostics executed.");
 }
 else
 {
@@ -673,12 +685,14 @@ When publishing to the **DeckX Partner Portal**, include these fields in your ro
 }
 ```
 
-- **`partnerId`**: Copy your **Partner ID** from the Partner Portal header. Both new submissions and updates validate that `partnerId` matches your authenticated Partner account.
+- **`partnerId`**: Create an account at **[DeckX Partner Portal](https://deckx.com.lk/partners)** (`https://deckx.com.lk/partners`), copy your **Partner ID** from the Partner Portal header, and set it in `overlay.json`. Both new submissions and updates validate that `partnerId` matches your authenticated Partner account.
+- **Update Version Before Publishing:** Always **increment `"version"`** in `overlay.json` (e.g., `"1.0.0"` → `"1.0.1"`) before running `dotnet build -c Release` for a new publishable release.
+- **Category & Partner Review:** Upload the `.deckxoverlay` package from your project's `releases/` folder under the appropriate **category** on **https://deckx.com.lk/partners**. Every release goes through a **Partner Review** before it is published publicly on the DeckX Marketplace.
 - **Auto-Detected Fields**: When you upload `.deckxplugin` / `.deckxclock` / `.deckxoverlay`, the Partner Portal automatically extracts `version` (locked/read-only), `targetDevice`, `targetOs` / `supportedOs`, `permissions`, `permissionReasons`, `allowedDomains`, and computes the SHA-256 digest.
 - **Organization Support Channel**: Configure your default Support Contact URL/Email and Button Label once in **Organization Profile** on the Partner Portal to auto-fill all submissions and updates.
 
 ### 2. Permissions & Pre-Load Binary Scanning
-- `permissions` is a dynamic string array (`List<string>`) with no fixed limit. Standard capabilities are `"network"`, `"process"`, `"filesystem"`, `"bluetooth"`, and `"registry"` (custom names such as `"audio"`, `"usb"`, `"clipboard"` are also supported).
+- `permissions` is a dynamic string array (`List<string>`) with no fixed limit. Standard recognized capabilities are `"network"`, `"process"`, `"filesystem"`, `"bluetooth"`, `"registry"`, `"audio"`, `"input"`, and `"browser"`.
 - Every permission declared in `permissions` **must** have a justification in `permissionReasons`. Declaring `"network"` also enables `allowedDomains`.
 - DeckX Control Studio scans your compiled `.dll` metadata **before** `Assembly.Load()`. Any undeclared sensitive capability blocks loading.
 
@@ -689,3 +703,56 @@ When publishing to the **DeckX Partner Portal**, include these fields in your ro
 ### 4. Offline ECDSA Signing & Developer Mode Sideloading
 - Approved Marketplace downloads include an embedded PKZIP `DECKXSIG` ECDSA P-256 signature verified **100% offline** by DeckX Control Studio.
 - Unsigned local builds (e.g. direct Visual Studio builds) are **blocked** when Developer Mode is OFF. Enable **Developer Mode** in DeckX Settings to sideload unsigned local builds (displayed with an unofficial package warning).
+
+
+---
+
+## DeckX.Core NuGet SDK & Local Testing (Developer Mode)
+
+- **Build Against Official `DeckX.Core` NuGet Package:** Every template builds against the official **[DeckX.Core NuGet package](https://www.nuget.org/packages/DeckX.Core/)** (`https://www.nuget.org/packages/DeckX.Core/`). Before building, **check for `DeckX.Core` NuGet updates** and update to the latest version (`dotnet add package DeckX.Core`) so your game overlay uses the latest SDK APIs.
+- **Testing Local Builds Without `partnerId`:** Normal mode only imports signed releases published through the Partner Portal. To test unsigned local builds (without `partnerId` / Marketplace signing), open **Settings** in **DeckX Control Studio**, turn ON **Developer Mode** (and **Developer CLI** if you want real-time diagnostic logs), and then import your `.deckxoverlay` from the project's `releases/` folder.
+
+---
+
+### Supported Permissions & Security Scanning
+Every sensitive capability detected in your compiled `.dll` by DeckX's pre-load binary scanner **must** be declared in `"permissions"` with a clear justification in `"permissionReasons"`:
+
+| Permission | Display Title | Detected APIs / Usage | Companion Manifest Field |
+| :--- | :--- | :--- | :--- |
+| `"network"` | Network & Internet Access | `HttpClient`, `HttpMessageInvoker`, `System.Net.Sockets`, `System.Net.WebSockets`, `WebClient`, `HttpWebRequest`, `WebRequest` | `"allowedDomains": [...]` |
+| `"process"` | Launch External Apps / Processes | `System.Diagnostics.Process` (launching/inspecting apps & URLs) | — |
+| `"filesystem"` | File System Access | `Environment.SpecialFolder`, `Environment.GetFolderPath`, `Path.GetTempPath`, `Path.GetTempFileName` (writing outside your package directory) | `"externalDataPaths": [...]` |
+| `"bluetooth"` | Bluetooth Device Access | `Windows.Devices.Bluetooth`, `InTheHand.Net` | — |
+| `"registry"` | Windows Registry Access | `Microsoft.Win32.Registry` | — |
+| `"audio"` | Audio & Microphone Access | Audio output / microphone / sound capture capabilities | — |
+| `"input"` | Keyboard / Mouse Input Simulation | Simulating keyboard hotkeys, keystrokes, or mouse input | — |
+| `"browser"` | Browser Bridge Access | `BrowserBridgeService` (Chrome/Edge extension bridge) | `"requiresBrowserExtension": true`, `"browserDomains": [...]` |
+
+Example in manifest JSON:
+```json
+"permissions": ["network", "process"],
+"permissionReasons": {
+  "network": "Fetches live data from api.example.com.",
+  "process": "Inspects or launches a companion desktop process."
+},
+"allowedDomains": ["api.example.com"]
+```
+
+### Partner Portal Categories
+When uploading to **[DeckX Partner Portal](https://deckx.com.lk/partners)**, select the category matching your package:
+- **Plugins** (`.deckxplugin` — 8-Button Grid & 480×272 Virtual Canvas)
+- **Game Overlays** (`.deckxoverlay` — Real-time Telemetry HUDs)
+- **Screensavers** (`.deckxclock` — Standby Clock & Weather Faces)
+- **Profiles** (Multi-page Action Packs)
+- **Icons** (Icon Packs)
+- **Backgrounds** (Wallpapers & Themes)
+- **Soundboards** (Audio Packs)
+
+
+---
+
+## Data Storage, User Isolation & Backup Rules
+
+- **Always store all runtime data, settings, cached images, and temp files inside your overlay's own package directory** (e.g., `Path.Combine(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location)!, "data")`).
+- **Never** hardcode `%AppData%\DeckX\...`, `Documents`, or `%Temp%` paths.
+- Storing everything inside the package's own directory guarantees **per-user account isolation**, **automatic Export/Restore Backup**, and **clean uninstall**.
