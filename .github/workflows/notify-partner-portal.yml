@@ -19,7 +19,7 @@ jobs:
             echo "PARTNER_WEBHOOK_URL secret is not set; skipping."
             exit 0
           fi
-          curl -sS -X POST "$WEBHOOK_URL" \
+          curl -sSf -X POST "$WEBHOOK_URL" \
             -H "Content-Type: application/json" \
             -H "X-GitHub-Event: push" \
             -H "X-DeckX-Webhook-Secret: $WEBHOOK_SECRET" \
