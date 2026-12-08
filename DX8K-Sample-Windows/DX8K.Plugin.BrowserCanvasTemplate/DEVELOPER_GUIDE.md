@@ -71,6 +71,11 @@ Once installed:
 | `description` | `string` | Short summary of what the plugin does. |
 | `category` | `string` | Sidebar category name (e.g. `Browser`). |
 | `categoryIcon` | `string` | SVG path geometry string for the category icon. |
+| `pageShadeBgColorHex` | `string?` | Optional hex background color for the swipe-down Page Dropdown shade when this page is active (e.g. `"#08080A"`). |
+| `pageShadeBorderColorHex` | `string?` | Optional hex border color for the selected tile in the Page Dropdown shade (e.g. `"#FFFFFF"`). |
+| `pageShadeTileBgColorHex` | `string?` | Optional hex tile background color for this page in the Page Dropdown shade (e.g. `"#141416"`). |
+| `pageShadeIconFullFill` | `bool?` | Optional override for full-fill icon rendering in the Page Dropdown shade (`false` by default). |
+| `pageShadeShowText` | `bool?` | Optional override for showing the page title below the icon in the Page Dropdown shade (`true` by default). |
 | `targetDevice` | `string` | Primary hardware model (`DX8K`). |
 | `supportedDevices` | `string[]` | List of supported hardware models (e.g. `["DX8K"]`). |
 | `assembly` | `string` | Exact filename of the compiled `.dll` (e.g. `DX8K.Plugin.BrowserCanvasTemplate.dll`). |
