@@ -19,8 +19,15 @@ jobs:
             echo "PARTNER_WEBHOOK_URL secret is not set; skipping."
             exit 0
           fi
-          curl -sSf -X POST "$WEBHOOK_URL" \
+          RESP=$(curl -sS -w "\nHTTP_STATUS:%{http_code}" -X POST "$WEBHOOK_URL" \
+            -A "DeckX-GitHub-Action/1.0" \
             -H "Content-Type: application/json" \
             -H "X-GitHub-Event: push" \
             -H "X-DeckX-Webhook-Secret: $WEBHOOK_SECRET" \
-            --data-binary "@${GITHUB_EVENT_PATH}"
+            --data-binary "@${GITHUB_EVENT_PATH}")
+          BODY=$(echo "$RESP" | sed -e 's/HTTP_STATUS\:.*//g')
+          CODE=$(echo "$RESP" | tr -d '\n' | sed -e 's/.*HTTP_STATUS://')
+          echo "HTTP $CODE: $BODY"
+          if [ "$CODE" -ge 400 ]; then
+            exit 1
+          fi
