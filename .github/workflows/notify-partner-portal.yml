@@ -15,9 +15,13 @@ jobs:
     steps:
       - name: Send push payload to DeckX Partner Portal webhook
         env:
-          WEBHOOK_URL: ${{ secrets.PARTNER_WEBHOOK_URL || 'https://deckx.com.lk/api/v1/webhooks/github/templates' }}
+          WEBHOOK_URL: ${{ secrets.PARTNER_WEBHOOK_URL }}
           WEBHOOK_SECRET: ${{ secrets.PARTNER_WEBHOOK_SECRET }}
         run: |
+          if [ -z "$WEBHOOK_URL" ]; then
+            echo "PARTNER_WEBHOOK_URL secret is not set; skipping."
+            exit 0
+          fi
           curl -sS -X POST "$WEBHOOK_URL" \
             -H "Content-Type: application/json" \
             -H "X-GitHub-Event: push" \
