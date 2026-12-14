@@ -73,7 +73,6 @@ public class SamplePlugin : IDeckXPlugin
     private const string StatusIcon = "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z";
 
 private const string FullImageIcon = "M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z";
-    private const string GifIcon = "M11.5 9H13v6h-1.5zM9 9H6c-.6 0-1 .4-1 1v4c0 .6.4 1 1 1h3c.6 0 1-.4 1-1v-2H8.5v1.5h-2v-3H9V9zm10 1.5V9h-4.5v6H16v-2h2v-1.5h-2v-1h3z";
     private const string ChatIcon = "M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z";
     private const string CheckmarkIcon = "M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z";
 
@@ -123,7 +122,6 @@ private const string FullImageIcon = "M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v
     private int _colorIndex = 0;
 
 private bool _isFullImageActive = true;
-    private bool _isGifAnimationActive = true;
     private int _cardStateIndex = 0;
 
 
@@ -219,7 +217,6 @@ private bool _isFullImageActive = true;
         RegisterKeyHandler("sample.status_badge", "Plugin: Status Badge", UpdateStatusKey);
 
 RegisterKeyHandler("sample.full_image_mode", "Plugin: Full Button Image", UpdateFullImageKey);
-        RegisterKeyHandler("sample.animated_gif", "Plugin: Animated GIF", UpdateAnimatedGifKey);
         RegisterKeyHandler("sample.dynamic_card", "Plugin: Agent Status Card", UpdateDynamicCardKey);
 
     }
@@ -546,7 +543,6 @@ RegisterKeyHandler("sample.full_image_mode", "Plugin: Full Button Image", Update
 
 _isPowerActive = true;
                 _isFullImageActive = true;
-                _isGifAnimationActive = true;
 
                 _counterValue = 0;
 
@@ -839,38 +835,6 @@ _isPowerActive = true;
         }
     }
 
-    private void UpdateAnimatedGifKey(DeckKeyActionContext ctx)
-    {
-        string fp = $"gif_{_isGifAnimationActive}";
-        string cacheKey = GetCacheKey(ctx);
-        if (_renderCache.TryGetValue(cacheKey, out var last) && last == fp)
-            return;
-        _renderCache[cacheKey] = fp;
-
-        if (_isGifAnimationActive)
-        {
-            // Edge-to-edge full button animated GIF (92x96 pixels on DX8K hardware, frameless)
-            ctx.SetFullImageFill(true);
-            ctx.SetShowTitle(false);
-            ctx.SetBorder(false);
-            ctx.SetIcon(null, @"assets\sample_animation.gif");
-            ctx.SetIconSize(92.0);
-            ctx.SetBackgroundColor("#18181B");
-        }
-        else
-        {
-            // Standard framed button with title and animated GIF
-            ctx.SetFullImageFill(false);
-            ctx.SetShowTitle(true);
-            ctx.SetTitle("ANIM GIF");
-            ctx.SetTitleColor("#FFFFFF");
-            ctx.SetBackgroundColor("#1E1B4B");
-            ctx.SetBorder(_bordersEnabled, "#818CF8", _borderThickness);
-            ctx.SetIcon(null, @"assets\sample_animation.gif");
-            ctx.SetIconSize(50.0);
-        }
-    }
-
     // =========================================================================
     // 8. Lifecycle: Shutdown
     // Unregisters handlers and cleans up memory when DeckX unloads the plugin
@@ -976,8 +940,6 @@ _isPowerActive = true;
 
         _context?.UnregisterLiveKey("sample.full_image_mode");
 _context?.UnregisterLiveKey("Plugin: Full Button Image");
-        _context?.UnregisterLiveKey("sample.animated_gif");
-        _context?.UnregisterLiveKey("Plugin: Animated GIF");
         _context?.UnregisterLiveKey("sample.dynamic_card");
         _context?.UnregisterLiveKey("Plugin: Agent Status Card");
 

@@ -142,7 +142,7 @@ The project targets `.net8.0-windows` with `<UseWindowsForms>true</UseWindowsFor
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="DeckX.Core" Version="1.3.3">
+    <PackageReference Include="DeckX.Core" Version="1.3.4">
       <PrivateAssets>all</PrivateAssets>
       <ExcludeAssets>runtime</ExcludeAssets>
     </PackageReference>

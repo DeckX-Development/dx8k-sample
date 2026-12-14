@@ -137,7 +137,7 @@ The project file uses the **Microsoft.NET.Sdk** targeting `.net8.0` and referenc
 
   <!-- Reference DeckX.Core for interfaces and SkiaSharp for 2D graphics -->
   <ItemGroup>
-    <PackageReference Include="DeckX.Core" Version="1.3.3">
+    <PackageReference Include="DeckX.Core" Version="1.3.4">
       <PrivateAssets>all</PrivateAssets>
       <ExcludeAssets>runtime</ExcludeAssets>
     </PackageReference>

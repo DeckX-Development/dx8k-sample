@@ -140,7 +140,7 @@ The project uses the `net8.0-windows` target framework with `<UseWindowsForms>tr
   <!-- Dual-Resolution: References project in solution if present, or official NuGet package -->
   <!-- Reference official DeckX.Core SDK NuGet package (check for latest updates before building) -->
   <ItemGroup>
-    <PackageReference Include="DeckX.Core" Version="1.3.3">
+    <PackageReference Include="DeckX.Core" Version="1.3.4">
       <PrivateAssets>all</PrivateAssets>
       <ExcludeAssets>runtime</ExcludeAssets>
     </PackageReference>

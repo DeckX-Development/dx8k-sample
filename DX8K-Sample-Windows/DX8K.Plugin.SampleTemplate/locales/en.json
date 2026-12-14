@@ -22,8 +22,6 @@
     "Plugin_Sample_DevCheck_Desc":  "Demonstrates how an extension checks Developer Mode and pops up an alert or restriction.",
     "Plugin_Sample_FullImage":  "Sample: Full Button Image",
     "Plugin_Sample_FullImage_Desc":  "Demonstrates edge-to-edge full button image mode (92x96 frameless fill).",
-    "Plugin_Sample_AnimatedGif":  "Sample: Animated GIF Button",
-    "Plugin_Sample_AnimatedGif_Desc":  "Demonstrates hardware-synced animated GIF loading with edge-to-edge full button fill.",
     "Plugin_Sample_Card":  "Sample: Agent Status Card",
     "Plugin_Sample_Card_Desc":  "Demonstrates dynamic SkiaSharp mini-display card with top icon, live badge, and multi-line text wrapping."
 }

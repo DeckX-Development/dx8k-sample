@@ -19,7 +19,7 @@
    - [Plugin Lifecycle](#plugin-lifecycle)
    - [Action Execution & Asynchronous Non-Blocking Flow](#action-execution--asynchronous-non-blocking-flow)
    - [Two-Way State Synchronization & Multi-Key Updates](#two-way-state-synchronization--multi-key-updates)
-   - [The 8 Sample Reference Implementations](#the-8-sample-reference-implementations)
+   - [The Sample Reference Implementations](#the-sample-reference-implementations)
 7. [Hardware LCD Rendering API (`DeckKeyActionContext`)](#7-hardware-lcd-rendering-api-deckkeyactioncontext)
 8. [Critical Performance Rules](#8-critical-performance-rules)
    - [Rule 1: Never Block the UI Thread](#rule-1-never-block-the-ui-thread)
@@ -131,7 +131,7 @@ The project file uses the **Microsoft.NET.Sdk** targeting `.net8.0`:
   <!-- Dual-Resolution: References project in solution if present, or official NuGet package -->
   <!-- Reference official DeckX.Core SDK NuGet package (check for latest updates before building) -->
   <ItemGroup>
-    <PackageReference Include="DeckX.Core" Version="1.3.3">
+    <PackageReference Include="DeckX.Core" Version="1.3.4">
       <PrivateAssets>all</PrivateAssets>
       <ExcludeAssets>runtime</ExcludeAssets>
     </PackageReference>
@@ -346,20 +346,23 @@ case "sample.toggle_power":
 
 ---
 
-### The 8 Sample Reference Implementations
+### The Sample Reference Implementations
 
-The template includes 8 distinct buttons demonstrating essential patterns:
+The template includes reference actions demonstrating essential patterns:
 
 | Action ID | Action Title | Pattern Demonstrated |
 | :--- | :--- | :--- |
-| `sample.toggle_power` | **Power Toggle** | Dynamic ON/OFF state with real-time background color swapping (`#10B981` Emerald ? `#EF4444` Crimson) and white border sync. |
-| `sample.live_counter` | **Tap Counter** | High-frequency tap registration with immediate numeric LCD title update (`CLICKS: N`). |
+| `sample.toggle_power` | **Power Toggle** | Dynamic ON/OFF state with real-time background color swapping (`#10B981` Emerald -> `#EF4444` Crimson) and white border sync. |
+| `sample.live_counter` | **Tap Counter** | High-frequency tap registration with immediate numeric LCD title update (`CLICKS: N`) and long-press reset support. |
 | `sample.color_cycle` | **Color Cycler** | Iterating through an array of brand hex colors on each hardware tap. |
 | `sample.live_clock` | **Live Clock Ticker** | Telemetry listener receiving 1-second ticks without user interaction (`DateTime.Now:HH:mm:ss`). |
 | `sample.open_url` | **Open Web Link** | Asynchronous, non-blocking process launcher with toast feedback (`context.ShowAlert`). |
 | `sample.hotkey_macro` | **Hotkey Macro** | Automation trigger demonstration without UI thread contention. |
 | `sample.reset_state` | **Reset All** | Multi-key atomic reset using `TriggerKeyUpdate` across multiple action targets. |
 | `sample.status_badge` | **Status Badge** | Passive telemetry indicator responding to system state changes. |
+| `sample.developer_check` | **Dev Mode Check** | Verifies `context.IsDeveloperMode` and displays a diagnostic popup (`context.ShowPopup`). |
+| `sample.full_image_mode` | **Full Button Image** | Edge-to-edge frameless full-bleed static image mode (`SetFullImageFill(true)` at 92x96 px). |
+| `sample.dynamic_card` | **Agent Status Card** | Dynamic SkiaSharp mini-display card (`SetStatusCard`) with top icon, pill badge, and wrapped multi-line text. |
 
 ---
 
@@ -386,7 +389,7 @@ ctx.SetBorder(true, "#FFFFFF", 1.5);
 // Set SVG vector icon
 ctx.SetIcon(PowerIconSvgString);
 
-// Set custom bitmap image (PNG/JPG)
+// Set static custom bitmap image (PNG, JPG, BMP, ICO, WEBP only - GIF icons are NOT supported)
 ctx.SetIcon(null, @"assets\banner.png");
 
 // Adjust icon scale (e.g., 50.0)
@@ -404,13 +407,13 @@ ctx.ShowPopup("Alert", "Critical status update");
 
 ### Edge-to-Edge Full Button Image Mode (92x96 on DX8K)
 
-For rich graphics (such as media album art, weather radar, camera previews, game stats, or custom themed button skins), plugins can activate **Full Image Fill**:
+For rich static graphics (such as media album art, weather radar, camera previews, game stats, or custom themed button skins), plugins can activate **Full Image Fill**:
 
 ```csharp
 // 1. Enable full bleed fill
 ctx.SetFullImageFill(true);
 
-// 2. Supply image path (PNG, JPG, BMP)
+// 2. Supply static image path (PNG, JPG, JPEG, BMP, ICO, WEBP - animated GIFs are NOT supported on buttons)
 ctx.SetIcon(null, Path.Combine(pluginFolder, "assets", "album_art.png"));
 
 // 3. Hide text title so graphic is completely uninhibited
@@ -419,6 +422,9 @@ ctx.SetShowTitle(false);
 // 4. Disable border for seamless edge-to-edge aesthetics
 ctx.SetBorder(false);
 ```
+
+> **Supported Button Icon Formats:**  
+> Key icons and full-bleed button images strictly support **static** formats: SVG vector path geometry, `PNG`, `JPG`/`JPEG`, `BMP`, `ICO`, and `WEBP`. **Animated GIFs (`.gif`) are NOT supported on button icons or custom icon imports** (animated GIFs are reserved exclusively for hardware Screensavers). Use `SetCanvasRenderer(...)` if you need lightweight dynamic SkiaSharp visuals on a key.
 
 > **Hardware Memory & PSRAM Management:**  
 > When `SetFullImageFill(true)` is invoked, the host DeckX engine center-crops and optimizes the image to the exact hardware button dimensions (92x96 pixels in RGB565 format). In firmware v2.1.4+, dynamic icon buffers are allocated directly in ESP32-S3 external PSRAM (SPIRAM) ensuring zero DRAM exhaustion even across unlimited profile pages!
