@@ -22,6 +22,8 @@
     "Plugin_Sample_DevCheck_Desc":  "à¶´à·Šà¶½à¶œà·“à¶±à¶ºà¶šà·Š à¶¸à¶Ÿà·’à¶±à·Š Developer Mode à·ƒà¶šà·Šâ€à¶»à·’à¶ºà¶¯à·à¶ºà·’ à¶´à¶»à·“à¶šà·Šà·‚à· à¶šà¶» à¶´à¶«à·’à·€à·’à¶©à¶ºà¶šà·Š à¶´à·™à¶±à·Šà·€à¶± à¶†à¶šà·à¶»à¶º.",
     "Plugin_Sample_FullImage":  "ආදර්ශ: සම්පූර්ණ බොත්තම් රූපය",
     "Plugin_Sample_FullImage_Desc":  "මුළු බොත්තමම පිරවෙන පරිදි රූප පෙන්වීම (92x96 fill).",
+    "Plugin_Sample_AnimatedGif":  "ආදර්ශ: සජීවී GIF බොත්තම",
+    "Plugin_Sample_AnimatedGif_Desc":  "1 FPS hardware-synced animated GIF icon එකක් බොත්තමට යෙදීම (full-bleed / framed mode මාරු කළ හැක).",
     "Plugin_Sample_Card":  "ආදර්ශ: තත්ත්ව කාඩ්පත (Dynamic Card)",
     "Plugin_Sample_Card_Desc":  "SkiaSharp මඟින් බහු පේළි පෙළ (Multi-line text), අයිකන සහ ලාංඡන (Badge) සහිත ඩයිනමික් කාඩ්පත් පෙන්වයි."
 }

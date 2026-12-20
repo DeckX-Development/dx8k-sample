@@ -2,9 +2,9 @@
   "id": "",
   "partnerId": "",
   "name": "DX8K Button Plugin Template",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "author": "DeckX Developer",
-  "description": "A clean, reference-grade sample template for creating custom C# button plugins with live two-way updates, status cards, and hardware LCD synchronization.",
+  "description": "A clean, reference-grade sample template for creating custom C# button plugins with live two-way updates, continuous hold-repeat actions, animated GIF icons (1 FPS), status cards, and hardware LCD synchronization.",
   "category": "Button Plugin Template",
   "categoryIcon": "M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z",
   "pageShadeBgColorHex": "#08080A",
@@ -27,7 +27,7 @@
     {
       "id": "sample.live_counter",
       "title": "Sample: Tap Counter",
-      "description": "Counts taps and updates the button label in real-time."
+      "description": "Counts taps and supports continuous hold-to-repeat with acceleration plus release feedback."
     },
     {
       "id": "sample.color_cycle",
@@ -63,6 +63,11 @@
       "id": "sample.full_image_mode",
       "title": "Sample: Full Button Image",
       "description": "Demonstrates edge-to-edge full button image mode (92x96 frameless fill)."
+    },
+    {
+      "id": "sample.animated_gif",
+      "title": "Sample: Animated GIF Button",
+      "description": "Demonstrates 1 FPS hardware-synced animated GIF icons (tap to toggle full-bleed vs framed mode)."
     },
     {
       "id": "sample.dynamic_card",
@@ -141,18 +146,20 @@
       },
       {
         "index": 5,
-        "title": "STATUS: ON",
-        "actionType": "Plugin: Status Badge",
-        "pluginActionId": "sample.status_badge",
+        "title": "ANIM GIF",
+        "actionType": "Plugin: Animated GIF",
+        "pluginActionId": "sample.animated_gif",
         "pluginId": "",
         "hasAction": true,
-        "showTitle": true,
-        "iconSize": 50,
+        "showTitle": false,
+        "iconSize": 92,
+        "isFullImageFill": true,
+        "customPath": "assets/sample_animation.gif",
         "useCustomColor": true,
-        "customColorHex": "#1F2937",
-        "hasCustomBorder": true,
+        "customColorHex": "#18181B",
+        "hasCustomBorder": false,
         "customBorderColorHex": "#FFFFFF",
-        "customBorderWidth": 1.5
+        "customBorderWidth": 0.0
       },
       {
         "index": 6,

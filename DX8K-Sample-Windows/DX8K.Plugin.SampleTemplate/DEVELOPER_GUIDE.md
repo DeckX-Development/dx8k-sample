@@ -1,7 +1,7 @@
 ﻿# DeckX Button Plugin Architecture & Developer Deep Dive
 
 > **Target Platform:** DeckX Control Studio (.NET 8 / Avalonia UI / DX8K Hardware Deck)  
-> **Package / Library:** `DeckX.Core` (v1.1.1+)  
+> **Package / Library:** `DeckX.Core` (v1.3.5+)  
 > **Template:** `DX8K.Plugin.SampleTemplate`  
 > **Target Device:** DX8K (8-Key Physical Macro Deck with LCD & Rotary Encoders)
 
@@ -131,7 +131,7 @@ The project file uses the **Microsoft.NET.Sdk** targeting `.net8.0`:
   <!-- Dual-Resolution: References project in solution if present, or official NuGet package -->
   <!-- Reference official DeckX.Core SDK NuGet package (check for latest updates before building) -->
   <ItemGroup>
-    <PackageReference Include="DeckX.Core" Version="1.3.4">
+    <PackageReference Include="DeckX.Core" Version="1.3.5">
       <PrivateAssets>all</PrivateAssets>
       <ExcludeAssets>runtime</ExcludeAssets>
     </PackageReference>
@@ -250,6 +250,9 @@ public interface IDeckXPlugin
     void OnInitialize(IDeckXPluginContext context);
     IEnumerable<ActionItemModel> GetActions();
     Task OnActionTriggeredAsync(string actionId, DeckKeyActionContext context);
+    Task OnActionHeldAsync(string actionId, DeckKeyActionContext context) => Task.CompletedTask;
+    Task OnActionHoldRepeatAsync(string actionId, DeckKeyActionContext context) => Task.CompletedTask;
+    Task OnActionReleasedAsync(string actionId, DeckKeyActionContext context) => Task.CompletedTask;
     void OnShutdown();
 }
 ```
@@ -324,6 +327,57 @@ case "sample.open_url":
 
 ---
 
+### Long-Press, Continuous Hold-Repeat & Release API (`DeckX.Core` v1.3.5+)
+
+Physical DX8K keys emit a structured touch lifecycle (`click`, `hold`, `hold_repeat`, `release`). Because `OnActionHoldRepeatAsync` and `OnActionReleasedAsync` are **separate opt-in default interface methods**, legacy plugins that only override `OnActionHeldAsync` are **never spammed** when a user holds a button down.
+
+| Hook / Property | When It Fires / Value | Recommended Use Case |
+| :--- | :--- | :--- |
+| `OnActionTriggeredAsync(id, ctx)` | Short tap (`< 450ms`) | Normal button clicks & toggles. |
+| `OnActionHeldAsync(id, ctx)` | Once when held (`~450ms`); `ctx.IsHold = true`, `ctx.IsHoldRepeat = false`, `ctx.HoldRepeatCount = 0` | One-shot long-press actions or entering a hold state. |
+| `OnActionHoldRepeatAsync(id, ctx)` | Repeatedly every `~110ms` while held; `ctx.IsHold = true`, `ctx.IsHoldRepeat = true`, `ctx.HoldRepeatCount = 1, 2, 3...` | Continuous volume, brightness, OBS gain, timeline seek/scrub, zoom, scrolling, or accelerated counters. |
+| `OnActionReleasedAsync(id, ctx)` | Once when finger is lifted after a hold; `ctx.IsRelease = true`, `ctx.HoldRepeatCount = totalRepeats` | Committing final state, restoring border highlight, or logging hold completion. |
+
+**Example (from `SamplePlugin.cs` — `sample.live_counter`):**
+```csharp
+public Task OnActionHeldAsync(string actionId, DeckKeyActionContext context)
+{
+    if (actionId == "sample.live_counter" || actionId == "Plugin: Tap Counter")
+    {
+        _isCounterHolding = true;
+        _counterValue++;
+        UpdateCounterKey(context);
+    }
+    return Task.CompletedTask;
+}
+
+public Task OnActionHoldRepeatAsync(string actionId, DeckKeyActionContext context)
+{
+    if (actionId == "sample.live_counter" || actionId == "Plugin: Tap Counter")
+    {
+        int step = context.HoldRepeatCount >= 10 ? 5 : 1; // Accelerate after 10 repeats
+        _counterValue += step;
+        UpdateCounterKey(context);
+    }
+    return Task.CompletedTask;
+}
+
+public Task OnActionReleasedAsync(string actionId, DeckKeyActionContext context)
+{
+    if (actionId == "sample.live_counter" || actionId == "Plugin: Tap Counter")
+    {
+        _isCounterHolding = false;
+        UpdateCounterKey(context);
+        context.ShowAlert($"Hold Released (Total: {_counterValue})");
+    }
+    return Task.CompletedTask;
+}
+```
+
+> **Firmware Requirement:** Continuous `hold_repeat` and `release` events require DX8K firmware **v2.3.3+** (with `hold_repeat` support). Short taps and initial `hold` continue to work on older firmware.
+
+---
+
 ### Two-Way State Synchronization & Multi-Key Updates
 
 What if pressing **Key #1** needs to update **Key #1** AND also update a status display on **Key #8**?
@@ -353,7 +407,7 @@ The template includes reference actions demonstrating essential patterns:
 | Action ID | Action Title | Pattern Demonstrated |
 | :--- | :--- | :--- |
 | `sample.toggle_power` | **Power Toggle** | Dynamic ON/OFF state with real-time background color swapping (`#10B981` Emerald -> `#EF4444` Crimson) and white border sync. |
-| `sample.live_counter` | **Tap Counter** | High-frequency tap registration with immediate numeric LCD title update (`CLICKS: N`) and long-press reset support. |
+| `sample.live_counter` | **Tap Counter** | High-frequency tap registration with continuous hold-to-repeat acceleration (`OnActionHoldRepeatAsync`), release feedback (`OnActionReleasedAsync`), and live LCD title updates (`CLICKS: N` / `HOLD: N`). |
 | `sample.color_cycle` | **Color Cycler** | Iterating through an array of brand hex colors on each hardware tap. |
 | `sample.live_clock` | **Live Clock Ticker** | Telemetry listener receiving 1-second ticks without user interaction (`DateTime.Now:HH:mm:ss`). |
 | `sample.open_url` | **Open Web Link** | Asynchronous, non-blocking process launcher with toast feedback (`context.ShowAlert`). |
@@ -362,6 +416,7 @@ The template includes reference actions demonstrating essential patterns:
 | `sample.status_badge` | **Status Badge** | Passive telemetry indicator responding to system state changes. |
 | `sample.developer_check` | **Dev Mode Check** | Verifies `context.IsDeveloperMode` and displays a diagnostic popup (`context.ShowPopup`). |
 | `sample.full_image_mode` | **Full Button Image** | Edge-to-edge frameless full-bleed static image mode (`SetFullImageFill(true)` at 92x96 px). |
+| `sample.animated_gif` | **Animated GIF Button** | Hardware-synced **1 FPS** animated `.gif` icon (`assets/sample_animation.gif`); tap toggles between full-bleed (`92x96`) and framed (`50px`) modes. |
 | `sample.dynamic_card` | **Agent Status Card** | Dynamic SkiaSharp mini-display card (`SetStatusCard`) with top icon, pill badge, and wrapped multi-line text. |
 
 ---
@@ -389,7 +444,7 @@ ctx.SetBorder(true, "#FFFFFF", 1.5);
 // Set SVG vector icon
 ctx.SetIcon(PowerIconSvgString);
 
-// Set static custom bitmap image (PNG, JPG, BMP, ICO, WEBP only - GIF icons are NOT supported)
+// Set custom image or animated GIF icon (SVG, PNG, JPG, BMP, ICO, WEBP, GIF — animated GIFs run at 1 FPS)
 ctx.SetIcon(null, @"assets\banner.png");
 
 // Adjust icon scale (e.g., 50.0)
@@ -407,13 +462,13 @@ ctx.ShowPopup("Alert", "Critical status update");
 
 ### Edge-to-Edge Full Button Image Mode (92x96 on DX8K)
 
-For rich static graphics (such as media album art, weather radar, camera previews, game stats, or custom themed button skins), plugins can activate **Full Image Fill**:
+For rich graphics and animations (such as media album art, animated GIFs, weather radar, camera previews, game stats, or custom themed button skins), plugins can activate **Full Image Fill**:
 
 ```csharp
 // 1. Enable full bleed fill
 ctx.SetFullImageFill(true);
 
-// 2. Supply static image path (PNG, JPG, JPEG, BMP, ICO, WEBP - animated GIFs are NOT supported on buttons)
+// 2. Supply image or animated GIF path (PNG, JPG, JPEG, BMP, ICO, WEBP, GIF — animated GIFs sync at 1 FPS)
 ctx.SetIcon(null, Path.Combine(pluginFolder, "assets", "album_art.png"));
 
 // 3. Hide text title so graphic is completely uninhibited
@@ -423,8 +478,23 @@ ctx.SetShowTitle(false);
 ctx.SetBorder(false);
 ```
 
-> **Supported Button Icon Formats:**  
-> Key icons and full-bleed button images strictly support **static** formats: SVG vector path geometry, `PNG`, `JPG`/`JPEG`, `BMP`, `ICO`, and `WEBP`. **Animated GIFs (`.gif`) are NOT supported on button icons or custom icon imports** (animated GIFs are reserved exclusively for hardware Screensavers). Use `SetCanvasRenderer(...)` if you need lightweight dynamic SkiaSharp visuals on a key.
+
+> **Supported Button Icon Formats & Animated GIFs (1 FPS Hardware Sync):**
+> Key icons and full-bleed button images support SVG vector path geometry, `PNG`, `JPG`/`JPEG`, `BMP`, `ICO`, `WEBP`, and **animated `.gif` / animated `.webp`**. To keep USB serial transfers fast and prevent ESP32-S3 touch lag even when all 8 buttons are animated, DeckX renders and syncs animated button icons at a fixed **1 FPS** (`AnimatedButtonsTargetFps = 1`).
+>
+> ```csharp
+> // Use full path from _context.PluginDirectory for reliable asset resolution
+> string gifPath = Path.Combine(_context.PluginDirectory, "assets", "sample_animation.gif");
+>
+> // Full-bleed animated GIF button (92x96 px on DX8K, 1 FPS)
+> ctx.SetFullImageFill(true);
+> ctx.SetShowTitle(false);
+> ctx.SetBorder(false);
+> ctx.SetIcon(null, gifPath);
+> ctx.SetIconSize(92.0);
+> ctx.SetBackgroundColor("#18181B");
+> ```
+> You can also assign `"customPath": "assets/sample_animation.gif"` directly on any key inside `defaultPage.keys` in `plugin.json`. Keep animated GIFs lightweight (around `92x96` px) for optimal memory and load times.
 
 > **Hardware Memory & PSRAM Management:**  
 > When `SetFullImageFill(true)` is invoked, the host DeckX engine center-crops and optimizes the image to the exact hardware button dimensions (92x96 pixels in RGB565 format). In firmware v2.1.4+, dynamic icon buffers are allocated directly in ESP32-S3 external PSRAM (SPIRAM) ensuring zero DRAM exhaustion even across unlimited profile pages!
