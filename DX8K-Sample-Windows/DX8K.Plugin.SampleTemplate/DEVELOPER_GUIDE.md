@@ -959,16 +959,18 @@ When uploading to **[DeckX Partner Portal](https://deckx.com.lk/partners)**, sel
 DeckX Control Studio runs user-installed plugins (without custom Avalonia UI or `BrowserBridgeService`) inside an isolated **`DeckX.PluginHost`** worker process so a crash, hang, or misbehaving plugin cannot affect the main application or the user's PC.
 
 ### 1. OS-Level Isolation
-- **Windows:**
-  - Runs at **Low Integrity Level (`S-1-16-4096`)** with `DISABLE_MAX_PRIVILEGE` — kernel-blocked from modifying or deleting user files outside `_context.DataDirectory` (`Documents`, `Desktop`, `Downloads`, `%AppData%`, DeckX tokens/configs) and blocked from writing persistence keys under `HKCU\Software\...`.
-  - Enforced **Job Object** limits: **512 MB RAM cap**, `BELOW_NORMAL` CPU priority, `DIE_ON_UNHANDLED_EXCEPTION`, `KILL_ON_JOB_CLOSE`, and UI restrictions (clipboard, window handles, display settings, and `ExitWindows` blocked).
+- **Windows (escalation order):**
+  1. **AppContainer (`CapabilityCount = 0`):** Applied automatically when `"network"` permission is **not** declared/granted — kernel-blocks **all network access** (TCP/UDP/HTTP/WebSocket/DNS), user profile folders (`Documents`, `Desktop`, `Downloads`, `%AppData%`, DeckX tokens), and `HKCU\Software\...` registry writes. Writable access is granted **only** to `_context.DataDirectory`.
+  2. **Low Integrity Level (`S-1-16-4096`):** Applied when `"network"` is granted (or if AppContainer is unavailable on the host OS) — kernel-blocks modifying user files outside `_context.DataDirectory` and `HKCU` persistence keys.
+  3. **Job Object Fallback:** Automatically falls back if the OS loader rejects restricted tokens (e.g. `0xC0000142`), keeping full crash/timeout/RAM/CPU/UI/child-process limits active.
+  - Enforced **Job Object** limits: **512 MB RAM cap**, `BELOW_NORMAL` CPU priority, `DIE_ON_UNHANDLED_EXCEPTION`, `KILL_ON_JOB_CLOSE`, and UI restrictions (clipboard, system parameters, display settings, global atoms, and `ExitWindows` blocked).
 - **Linux:**
   - When `bubblewrap` (`bwrap`) is available (outside Flatpak), runs inside isolated namespaces (`--unshare-pid`, system and plugin folders mounted read-only, only `_context.DataDirectory` writable).
 
 ### 2. Permission-Enforced Capabilities (`plugin.json`)
 Capabilities are **denied by default** inside the sandbox unless explicitly declared in `plugin.json` **and** approved by the user:
 - **`"process"`:** Without this permission, spawning child processes (`cmd.exe`, `powershell.exe`, external `.exe`) is blocked at the kernel level (`ACTIVE_PROCESS_LIMIT = 1`).
-- **`"network"`:** Without this permission on Linux (`bwrap`), outbound networking is disabled at the kernel level (`--unshare-net`).
+- **`"network"`:** Without this permission, outbound networking is blocked at the kernel level on both **Windows (AppContainer)** and **Linux (`bwrap --unshare-net`)**.
 
 ### 3. Timeouts & Resource Limits
 | Limit | Value | Behavior |
@@ -981,4 +983,4 @@ Capabilities are **denied by default** inside the sandbox unless explicitly decl
 ### 4. Storage & IPC Rules
 - Always use **`_context.ResolveDataPath("file.json")`** — path traversal (`..`) outside `_context.DataDirectory` throws `UnauthorizedAccessException`.
 - Avoid accessing `DeckX.App` in-process singletons directly; use `IDeckXPluginContext` APIs.
-- **In-Process Exceptions:** Plugins that return a custom Avalonia UI settings view (`CreateSettingsView` / `Avalonia.Controls`) or use `BrowserBridgeService` (`requiresBrowserExtension: true`) currently run in-process so UI controls and the live browser WebSocket bridge continue to function.
+- **In-Process Exception:** Only plugins that return a custom Avalonia UI settings view (`CreateSettingsView` / `Avalonia.Controls`) currently run in-process. Plugins using `BrowserBridgeService` run **out-of-process** inside the sandbox via IPC forwarding.

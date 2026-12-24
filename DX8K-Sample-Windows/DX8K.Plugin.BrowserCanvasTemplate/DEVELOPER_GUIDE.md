@@ -405,13 +405,15 @@ When uploading to **[DeckX Partner Portal](https://deckx.com.lk/partners)**, sel
 
 ## Out-of-Process Sandbox & OS-Level Security Rules
 
-DeckX Control Studio runs most third-party plugins (including pure `IDeckXCanvasPlugin` plugins) inside an isolated **`DeckX.PluginHost`** worker process (Windows Low Integrity `S-1-16-4096` + Job Object `512 MB` RAM cap / UI restrictions / `ACTIVE_PROCESS_LIMIT = 1`, Linux `bubblewrap` namespaces, PNG frame-buffer IPC with `2s` render timeout).
+DeckX Control Studio runs **`BrowserBridgeService` Canvas plugins (`IDeckXCanvasPlugin`) inside the isolated `DeckX.PluginHost` sandbox** (Windows **AppContainer `CapabilityCount = 0`** when `"network"` is not granted, **Low Integrity `S-1-16-4096`** when `"network"` is granted, automatic **Job Object** fallback on `0xC0000142`; Linux `bubblewrap` namespaces; PNG frame-buffer IPC with `2s` render timeout and max `1920×1080`).
 
-### Why Browser Bridge Canvas Plugins Currently Run In-Process
-- Canvas plugins that set `"requiresBrowserExtension": true` in `plugin.json` or reference **`BrowserBridgeService`** rely on the live Chrome/Edge WebSocket bridge (`ws://127.0.0.1:48295/`) hosted inside `DeckX.App`.
-- To preserve real-time extension connectivity, DeckX Control Studio automatically keeps these plugins **in-process** alongside plugins that provide custom Avalonia UI settings views (`Avalonia.Controls` / `CreateSettingsView`).
+### How Browser Bridge IPC Works
+- Calls to `BrowserBridgeService.Instance.SendCommandAsync(...)` inside the sandboxed worker are **forwarded over JSON IPC** to the live Chrome/Edge WebSocket bridge (`ws://127.0.0.1:48295/`) inside `DeckX.App`.
+- Domain restrictions (`browserDomains`) are always enforced by the **host process using your trusted `manifest.Id`** — worker processes cannot spoof another plugin's ID.
 
-### Developer Best Practices (Future-Proofing)
+### Developer Best Practices & Limits
 - Always declare `"browser"` (and any `"network"` / `"process"` permissions you use) explicitly in `plugin.json` along with clear `permissionReasons` and `browserDomains`.
 - Keep `RenderCanvas` fast, non-blocking, and within the standard `480×272` target resolution (never perform network/WebSocket awaits inside `RenderCanvas`).
-- Always store runtime data using **`_context.ResolveDataPath(...)`** inside `_context.DataDirectory` so your plugin stays compatible when `BrowserBridge` commands are forwarded over IPC in a future sandbox release.
+- **Limits:** `512 MB` RAM cap, `BELOW_NORMAL` CPU priority, `10s` action timeout, `2s` render timeout (reuses last cached frame), `ACTIVE_PROCESS_LIMIT = 1` without `"process"` permission, and UI/clipboard/`ExitWindows` restrictions.
+- Always store runtime data using **`_context.ResolveDataPath(...)`** inside `_context.DataDirectory`.
+- **In-Process Exception:** Only plugins that provide custom Avalonia UI settings views (`Avalonia.Controls` / `CreateSettingsView`) currently run in-process.

@@ -765,11 +765,14 @@ When uploading to **[DeckX Partner Portal](https://deckx.com.lk/partners)**, sel
 Pure SkiaSharp **`IDeckXGameOverlay`** packages (DLLs that do **not** reference `Avalonia.Controls`) run inside an isolated **`DeckX.PluginHost`** worker process. `RenderOverlay` draws to an offscreen bitmap (clamped to max `1920×1080`) and sends PNG frames back to DeckX Studio over JSON IPC.
 
 ### 1. OS-Level Isolation
-- **Windows:**
-  - Runs at **Low Integrity Level (`S-1-16-4096`)** with `DISABLE_MAX_PRIVILEGE` — kernel-blocked from modifying or deleting user files outside the overlay's own package directory and blocked from writing persistence keys under `HKCU\Software\...`.
-  - Enforced **Job Object** limits: **512 MB RAM cap**, `BELOW_NORMAL` CPU priority, `DIE_ON_UNHANDLED_EXCEPTION`, `KILL_ON_JOB_CLOSE`, `ACTIVE_PROCESS_LIMIT = 1` (no spawning child processes), and UI restrictions (clipboard, window handles, display settings, `ExitWindows` blocked).
+- **Windows (escalation order):**
+  1. **AppContainer (`CapabilityCount = 0`):** Kernel-blocks **all network access**, user profile folders, and `HKCU\Software\...` registry writes. Writable access is granted **only** to the overlay's own `packageDirectory`.
+  2. **Low Integrity Level (`S-1-16-4096`):** Fallback if AppContainer is unavailable.
+  3. **Job Object Fallback:** Automatic fallback if the OS loader rejects restricted tokens (e.g. `0xC0000142`).
+  - Enforced **Job Object** limits: **512 MB RAM cap**, `BELOW_NORMAL` CPU priority, `DIE_ON_UNHANDLED_EXCEPTION`, `KILL_ON_JOB_CLOSE`, `ACTIVE_PROCESS_LIMIT = 1` (no spawning child processes), and UI restrictions (clipboard, system parameters, display settings, global atoms, `ExitWindows` blocked).
 - **Linux:**
   - When `bubblewrap` (`bwrap`) is available (outside Flatpak), runs with `--unshare-pid`, `--unshare-net`, read-only system/plugin dirs, and writable access only to the package directory.
+- **Worker Caching:** Each overlay DLL runs in **one cached worker process** (reused across re-scans).
 
 ### 2. Timeouts & Limits
 - **Render timeout:** `2s` per `RenderOverlay` frame (falls back to last cached frame if exceeded).
