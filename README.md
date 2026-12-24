@@ -10,7 +10,7 @@ This repository powers the **`DeckX.Templates`** NuGet package (`dotnet new inst
 
 | Template Folder | Short Name (`dotnet new`) | Type | Description | Deep Dive Guide |
 | :--- | :--- | :--- | :--- | :--- |
-| [**DeckX.Plugin**](./templates/DeckX.Plugin) | `deckx-plugin` | 🔲 **Button Plugin** | 8-Key hardware button plugin template demonstrating dynamic actions, two-way state toggles, click counters, custom borders, and live telemetry tickers. | [Developer Guide](./templates/DeckX.Plugin/DEVELOPER_GUIDE.md) |
+| [**DeckX.ButtonPlugin**](./templates/DeckX.ButtonPlugin) | `deckx-button` | 🔲 **Button Plugin** | 8-Key hardware button plugin template demonstrating dynamic actions, two-way state toggles, click counters, custom borders, and live telemetry tickers. | [Developer Guide](./templates/DeckX.ButtonPlugin/DEVELOPER_GUIDE.md) |
 | [**DeckX.CanvasPlugin**](./templates/DeckX.CanvasPlugin) | `deckx-canvas` | 🎨 **Canvas Plugin** | Full-canvas (480×272) SkiaSharp rendering plugin template for rich custom UI, graphics, and capacitive touch controls. | [Developer Guide](./templates/DeckX.CanvasPlugin/DEVELOPER_GUIDE.md) |
 | [**DeckX.BrowserPlugin**](./templates/DeckX.BrowserPlugin) | `deckx-browser` | 🌐 **Browser Plugin** | 8-Key plugin template integrating with the DeckX Browser Bridge Chrome/Edge extension over sandboxed IPC. | [Developer Guide](./templates/DeckX.BrowserPlugin/DEVELOPER_GUIDE.md) |
 | [**DeckX.BrowserCanvasPlugin**](./templates/DeckX.BrowserCanvasPlugin) | `deckx-browser-canvas` | 🖥️ **Browser Canvas** | Full-screen (480×272) interactive browser dashboard template using DeckX Browser Bridge. | [Developer Guide](./templates/DeckX.BrowserCanvasPlugin/DEVELOPER_GUIDE.md) |
@@ -35,7 +35,7 @@ This repository powers the **`DeckX.Templates`** NuGet package (`dotnet new inst
    ```
 2. Create a new project with your own name:
    ```bash
-   dotnet new deckx-plugin -n MyAwesomePlugin
+   dotnet new deckx-button -n MyAwesomePlugin
    cd MyAwesomePlugin
    ```
    - Automatically sets `"id": "com.deckx.myawesomeplugin"` in `plugin.json` (or `clock.json` / `overlay.json`).

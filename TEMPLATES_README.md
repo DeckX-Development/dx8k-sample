@@ -12,7 +12,7 @@ dotnet new install DeckX.Templates
 
 | Command | Description |
 | :--- | :--- |
-| `dotnet new deckx-plugin -n MyPlugin` | **DeckX Plugin** (`IDeckXPlugin`) |
+| `dotnet new deckx-button -n MyPlugin` | **DeckX Button Plugin** (`IDeckXPlugin`) |
 | `dotnet new deckx-canvas -n MyCanvas` | **DeckX Canvas Plugin** (480×272 SkiaSharp `IDeckXCanvasPlugin`) |
 | `dotnet new deckx-browser -n MyBrowserPlugin` | **DeckX Browser Plugin** (Chrome/Edge bridge over sandboxed IPC) |
 | `dotnet new deckx-browser-canvas -n MyBrowserCanvas` | **DeckX Browser Canvas Plugin** (Browser bridge 480×272 canvas) |

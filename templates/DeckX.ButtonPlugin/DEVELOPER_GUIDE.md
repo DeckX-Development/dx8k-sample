@@ -993,10 +993,10 @@ Capabilities are **denied by default** inside the sandbox unless explicitly decl
 ### Quick Start via `dotnet new` (No Visual Studio Required)
 ```bash
 dotnet new install DeckX.Templates
-dotnet new deckx-plugin -n MyPlugin
+dotnet new deckx-button -n MyButtonPlugin
 dotnet build -c Release
 ```
-- Automatically sets `"id": "com.deckx.myplugin"` in `plugin.json` and outputs `releases/MyPlugin.deckxplugin`.
+- Automatically sets `"id": "com.deckx.mybuttonplugin"` in `plugin.json` and outputs `releases/MyButtonPlugin.deckxplugin`.
 - Keep templates and docs synced with `dotnet new update` — see [GETTING_STARTED_TEMPLATES.md](../../GETTING_STARTED_TEMPLATES.md) for all 6 templates.
 
 ### Image Icons in `plugin.json` (`.png`, `.jpg`, `.jpeg`, `.webp`, `.bmp`)

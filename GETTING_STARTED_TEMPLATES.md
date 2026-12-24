@@ -21,8 +21,8 @@ Copy and run these 4 commands in PowerShell, Command Prompt, Bash, or Terminal:
 # 1. Install DeckX templates once
 dotnet new install DeckX.Templates
 
-# 2. Create a new plugin project
-dotnet new deckx-plugin -n MyPlugin
+# 2. Create a new button plugin project
+dotnet new deckx-button -n MyPlugin
 cd MyPlugin
 
 # 3. Edit SamplePlugin.cs and plugin.json in any editor (e.g., VS Code)
@@ -32,7 +32,7 @@ code .
 dotnet build -c Release
 ```
 
-*(Need a canvas, browser bridge, clock face, or game overlay instead? Replace `deckx-plugin` with one of the short names in Section 2 below.)*
+*(Need a canvas, browser bridge, clock face, or game overlay instead? Replace `deckx-button` with one of the short names in Section 2 below.)*
 
 ---
 
@@ -62,7 +62,7 @@ Pick the template you need and run the command in the folder where you want your
 
 | Template Name | Command | Output Package |
 | :--- | :--- | :--- |
-| **DeckX Plugin** (`IDeckXPlugin`) | `dotnet new deckx-plugin -n MyPlugin` | `.deckxplugin` |
+| **DeckX Button Plugin** (`IDeckXPlugin`) | `dotnet new deckx-button -n MyPlugin` | `.deckxplugin` |
 | **DeckX Canvas Plugin** (`IDeckXCanvasPlugin`) | `dotnet new deckx-canvas -n MyCanvas` | `.deckxplugin` |
 | **DeckX Browser Plugin** (Browser Bridge) | `dotnet new deckx-browser -n MyBrowserPlugin` | `.deckxplugin` |
 | **DeckX Browser Canvas Plugin** (Browser Bridge Canvas) | `dotnet new deckx-browser-canvas -n MyBrowserCanvas` | `.deckxplugin` |
@@ -72,7 +72,7 @@ Pick the template you need and run the command in the folder where you want your
 ### Using Visual Studio (GUI)
 1. Open **Visual Studio** → **Create a new project**.
 2. Search for **`DeckX`**.
-3. Select any of the 6 templates (**DeckX Plugin**, **DeckX Canvas Plugin**, **DeckX Browser Plugin**, **DeckX Browser Canvas Plugin**, **DeckX Clock Face**, or **DeckX Game Overlay**) and click **Next**.
+3. Select any of the 6 templates (**DeckX Button Plugin**, **DeckX Canvas Plugin**, **DeckX Browser Plugin**, **DeckX Browser Canvas Plugin**, **DeckX Clock Face**, or **DeckX Game Overlay**) and click **Next**.
 
 ---
 

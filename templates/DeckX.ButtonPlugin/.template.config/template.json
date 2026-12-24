@@ -1,11 +1,11 @@
 {
   "$schema": "http://json.schemastore.org/template",
   "author": "DeckX Development",
-  "classifications": [ "DeckX", "Plugin", "DX8K", "Hardware" ],
+  "classifications": [ "DeckX", "Button", "Plugin", "DX8K", "Hardware" ],
   "identity": "DeckX.Templates.Plugin",
-  "name": "DeckX Plugin",
-  "shortName": "deckx-plugin",
-  "description": "Creates a new DeckX Control Pad (DX8K) plugin with sandbox-ready manifest and developer guide.",
+  "name": "DeckX Button Plugin",
+  "shortName": "deckx-button",
+  "description": "Creates a new DeckX Control Pad (DX8K) button plugin with sandbox-ready manifest and developer guide.",
   "tags": {
     "language": "C#",
     "type": "project"
