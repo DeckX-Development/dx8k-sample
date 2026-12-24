@@ -3,7 +3,7 @@
   <PropertyGroup>
     <PackageType>Template</PackageType>
     <PackageId>DeckX.Templates</PackageId>
-    <PackageVersion>1.0.0</PackageVersion>
+    <PackageVersion>1.0.1</PackageVersion>
     <Title>DeckX DX8K Plugin &amp; Extension Templates</Title>
     <Authors>DeckX Development</Authors>
     <Company>DeckX Development</Company>
