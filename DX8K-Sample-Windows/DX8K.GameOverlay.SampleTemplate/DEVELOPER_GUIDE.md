@@ -756,3 +756,27 @@ When uploading to **[DeckX Partner Portal](https://deckx.com.lk/partners)**, sel
 - **Always store all runtime data, settings, cached images, and temp files inside your overlay's own package directory** (e.g., `Path.Combine(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location)!, "data")`).
 - **Never** hardcode `%AppData%\DeckX\...`, `Documents`, or `%Temp%` paths.
 - Storing everything inside the package's own directory guarantees **per-user account isolation**, **automatic Export/Restore Backup**, and **clean uninstall**.
+
+
+---
+
+## Out-of-Process Sandbox & OS-Level Security Rules
+
+Pure SkiaSharp **`IDeckXGameOverlay`** packages (DLLs that do **not** reference `Avalonia.Controls`) run inside an isolated **`DeckX.PluginHost`** worker process. `RenderOverlay` draws to an offscreen bitmap (clamped to max `1920×1080`) and sends PNG frames back to DeckX Studio over JSON IPC.
+
+### 1. OS-Level Isolation
+- **Windows:**
+  - Runs at **Low Integrity Level (`S-1-16-4096`)** with `DISABLE_MAX_PRIVILEGE` — kernel-blocked from modifying or deleting user files outside the overlay's own package directory and blocked from writing persistence keys under `HKCU\Software\...`.
+  - Enforced **Job Object** limits: **512 MB RAM cap**, `BELOW_NORMAL` CPU priority, `DIE_ON_UNHANDLED_EXCEPTION`, `KILL_ON_JOB_CLOSE`, `ACTIVE_PROCESS_LIMIT = 1` (no spawning child processes), and UI restrictions (clipboard, window handles, display settings, `ExitWindows` blocked).
+- **Linux:**
+  - When `bubblewrap` (`bwrap`) is available (outside Flatpak), runs with `--unshare-pid`, `--unshare-net`, read-only system/plugin dirs, and writable access only to the package directory.
+
+### 2. Timeouts & Limits
+- **Render timeout:** `2s` per `RenderOverlay` frame (falls back to last cached frame if exceeded).
+- **Max render size:** `1920 × 1080`.
+- **Memory (RAM):** `512 MB` max per worker process.
+
+### 3. In-Process Exception
+- Game overlay packages that open a custom Avalonia UI `SettingsWindow` (`Avalonia.Controls`, such as this template's `SettingsWindow.cs`) currently run **in-process** so the settings window can be displayed directly.
+- Keep `RenderOverlay` fast and allocation-light; never perform blocking I/O or network calls inside `RenderOverlay`.
+- Always store settings, caches, and assets inside your overlay's own `packageDirectory` (`OnInitialize(string packageDirectory)`).

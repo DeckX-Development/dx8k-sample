@@ -804,3 +804,36 @@ When uploading to **[DeckX Partner Portal](https://deckx.com.lk/partners)**, sel
   3. **Clean Uninstall** (removing the plugin removes all of its stored assets and temp files).
 - Use `_context.ResolveDataPath("settings.json")` to safely build paths inside `_context.DataDirectory` (prevents `..` path traversal).
 - **Need to write outside `_context.DataDirectory`?** You **must** declare `"filesystem"` in `"permissions"` and list the user-scoped paths in `"externalDataPaths"` inside `plugin.json` (only `%APPDATA%`, `%LOCALAPPDATA%`, `%TEMP%`, `%DOCUMENTS%`, `%USERPROFILE%` + subfolder are allowed). Undeclared external filesystem calls (`GetFolderPath`, `GetTempPath`) are flagged by Marketplace security preprocessing and DeckX Control Studio. Declared `externalDataPaths` are automatically included in **Export/Restore Backup** and cleaned up on **Uninstall**.
+
+
+---
+
+## Out-of-Process Sandbox & OS-Level Security Rules
+
+User-installed `IDeckXCanvasPlugin` plugins (without custom Avalonia UI or `BrowserBridgeService`) run inside an isolated **`DeckX.PluginHost`** worker process. Frames are rendered onto an offscreen SkiaSharp bitmap (clamped to max `1920×1080`) and transferred to DeckX Studio as PNG frames over JSON IPC.
+
+### 1. OS-Level Isolation
+- **Windows:**
+  - Runs at **Low Integrity Level (`S-1-16-4096`)** with `DISABLE_MAX_PRIVILEGE` — kernel-blocked from modifying or deleting user files outside `_context.DataDirectory` and blocked from writing persistence registry keys under `HKCU\Software\...`.
+  - Enforced **Job Object** limits: **512 MB RAM cap**, `BELOW_NORMAL` CPU priority, `DIE_ON_UNHANDLED_EXCEPTION`, `KILL_ON_JOB_CLOSE`, and UI restrictions (clipboard, window handles, display settings, and `ExitWindows` blocked).
+- **Linux:**
+  - When `bubblewrap` (`bwrap`) is available (outside Flatpak), runs inside isolated namespaces (`--unshare-pid`, system and plugin folders mounted read-only, only `_context.DataDirectory` writable).
+
+### 2. Permission-Enforced Capabilities (`plugin.json`)
+Capabilities are **denied by default** inside the sandbox unless explicitly declared in `plugin.json` **and** approved by the user:
+- **`"process"`:** Without this permission, spawning child processes (`cmd.exe`, `powershell.exe`, external `.exe`) is blocked at the kernel level (`ACTIVE_PROCESS_LIMIT = 1`).
+- **`"network"`:** Without this permission on Linux (`bwrap`), outbound networking is disabled at the kernel level (`--unshare-net`).
+
+### 3. Timeouts & Rendering Limits
+| Limit | Value | Behavior |
+| :--- | :--- | :--- |
+| Memory (RAM) | `512 MB` per worker | Enforced by Windows Job Object |
+| CPU Priority | `BELOW_NORMAL` | Prevents starving DeckX USB/serial threads |
+| Action timeout | `10s` | Worker is killed and auto-restarts on the next click |
+| Canvas render timeout | `2s` per frame | Reuses last cached frame so the display never flickers/freezes |
+| Max canvas size | `1920 × 1080` | Enforced by `DeckX.PluginHost` |
+
+### 4. Storage & In-Process Exceptions
+- Always use **`_context.ResolveDataPath("file.json")`** — path traversal (`..`) outside `_context.DataDirectory` throws `UnauthorizedAccessException`.
+- Keep `RenderCanvas` fast and non-blocking (never perform HTTP calls inside `RenderCanvas`).
+- **In-Process Exceptions:** Canvas plugins that include a custom Avalonia UI settings view (`CreateSettingsView` / `Avalonia.Controls`, like this template's `CanvasSampleSettingsView.cs`) or use `BrowserBridgeService` (`requiresBrowserExtension: true`) currently run in-process.

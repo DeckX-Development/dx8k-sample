@@ -399,3 +399,19 @@ When uploading to **[DeckX Partner Portal](https://deckx.com.lk/partners)**, sel
   3. **Clean Uninstall** (removing the plugin removes all of its stored assets and temp files).
 - Use `_context.ResolveDataPath("settings.json")` to safely build paths inside `_context.DataDirectory` (prevents `..` path traversal).
 - **Need to write outside `_context.DataDirectory`?** You **must** declare `"filesystem"` in `"permissions"` and list the user-scoped paths in `"externalDataPaths"` inside `plugin.json` (only `%APPDATA%`, `%LOCALAPPDATA%`, `%TEMP%`, `%DOCUMENTS%`, `%USERPROFILE%` + subfolder are allowed). Undeclared external filesystem calls (`GetFolderPath`, `GetTempPath`) are flagged by Marketplace security preprocessing and DeckX Control Studio. Declared `externalDataPaths` are automatically included in **Export/Restore Backup** and cleaned up on **Uninstall**.
+
+
+---
+
+## Out-of-Process Sandbox & OS-Level Security Rules
+
+DeckX Control Studio runs most third-party plugins (including pure `IDeckXCanvasPlugin` plugins) inside an isolated **`DeckX.PluginHost`** worker process (Windows Low Integrity `S-1-16-4096` + Job Object `512 MB` RAM cap / UI restrictions / `ACTIVE_PROCESS_LIMIT = 1`, Linux `bubblewrap` namespaces, PNG frame-buffer IPC with `2s` render timeout).
+
+### Why Browser Bridge Canvas Plugins Currently Run In-Process
+- Canvas plugins that set `"requiresBrowserExtension": true` in `plugin.json` or reference **`BrowserBridgeService`** rely on the live Chrome/Edge WebSocket bridge (`ws://127.0.0.1:48295/`) hosted inside `DeckX.App`.
+- To preserve real-time extension connectivity, DeckX Control Studio automatically keeps these plugins **in-process** alongside plugins that provide custom Avalonia UI settings views (`Avalonia.Controls` / `CreateSettingsView`).
+
+### Developer Best Practices (Future-Proofing)
+- Always declare `"browser"` (and any `"network"` / `"process"` permissions you use) explicitly in `plugin.json` along with clear `permissionReasons` and `browserDomains`.
+- Keep `RenderCanvas` fast, non-blocking, and within the standard `480×272` target resolution (never perform network/WebSocket awaits inside `RenderCanvas`).
+- Always store runtime data using **`_context.ResolveDataPath(...)`** inside `_context.DataDirectory` so your plugin stays compatible when `BrowserBridge` commands are forwarded over IPC in a future sandbox release.
