@@ -3,9 +3,9 @@
   "author": "DeckX Development",
   "classifications": [ "DeckX", "Plugin", "DX8K", "Hardware" ],
   "identity": "DeckX.Templates.Plugin",
-  "name": "DeckX Button Action",
-  "shortName": "deckx-action",
-  "description": "Creates a new DeckX Control Pad (DX8K) button action plugin with sandbox-ready manifest and developer guide.",
+  "name": "DeckX Plugin",
+  "shortName": "deckx-plugin",
+  "description": "Creates a new DeckX Control Pad (DX8K) plugin with sandbox-ready manifest and developer guide.",
   "tags": {
     "language": "C#",
     "type": "project"

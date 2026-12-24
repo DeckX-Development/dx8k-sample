@@ -3,7 +3,7 @@
   "author": "DeckX Development",
   "classifications": [ "DeckX", "GameOverlay", "HUD", "DX8K" ],
   "identity": "DeckX.Templates.GameOverlay",
-  "name": "DeckX Game Overlay HUD",
+  "name": "DeckX Game Overlay",
   "shortName": "deckx-overlay",
   "description": "Creates a new DeckX Game Overlay telemetry HUD (.deckxoverlay) plugin using SkiaSharp.",
   "tags": {

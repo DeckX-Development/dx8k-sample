@@ -22,7 +22,7 @@ Copy and run these 4 commands in PowerShell, Command Prompt, Bash, or Terminal:
 dotnet new install DeckX.Templates
 
 # 2. Create a new plugin project
-dotnet new deckx-action -n MyPlugin
+dotnet new deckx-plugin -n MyPlugin
 cd MyPlugin
 
 # 3. Edit SamplePlugin.cs and plugin.json in any editor (e.g., VS Code)
@@ -32,7 +32,7 @@ code .
 dotnet build -c Release
 ```
 
-*(Need a canvas, browser bridge, clock face, or game overlay instead? Replace `deckx-action` with one of the short names in Section 2 below.)*
+*(Need a canvas, browser bridge, clock face, or game overlay instead? Replace `deckx-plugin` with one of the short names in Section 2 below.)*
 
 ---
 
@@ -62,17 +62,17 @@ Pick the template you need and run the command in the folder where you want your
 
 | Template Name | Command | Output Package |
 | :--- | :--- | :--- |
-| **DeckX Button Action** (`IDeckXPlugin`) | `dotnet new deckx-action -n MyPlugin` | `.deckxplugin` |
-| **DeckX Touch Canvas** (`IDeckXCanvasPlugin`) | `dotnet new deckx-canvas -n MyCanvas` | `.deckxplugin` |
-| **DeckX Browser Action** (Browser Bridge) | `dotnet new deckx-browser -n MyBrowserPlugin` | `.deckxplugin` |
-| **DeckX Browser Canvas** (Browser Bridge Canvas) | `dotnet new deckx-browser-canvas -n MyBrowserCanvas` | `.deckxplugin` |
-| **DeckX Standby Clock** (`IDeckXClockFace`) | `dotnet new deckx-clock -n MyClock` | `.deckxclock` |
-| **DeckX Game Overlay HUD** (`IDeckXGameOverlay`) | `dotnet new deckx-overlay -n MyOverlay` | `.deckxoverlay` |
+| **DeckX Plugin** (`IDeckXPlugin`) | `dotnet new deckx-plugin -n MyPlugin` | `.deckxplugin` |
+| **DeckX Canvas Plugin** (`IDeckXCanvasPlugin`) | `dotnet new deckx-canvas -n MyCanvas` | `.deckxplugin` |
+| **DeckX Browser Plugin** (Browser Bridge) | `dotnet new deckx-browser -n MyBrowserPlugin` | `.deckxplugin` |
+| **DeckX Browser Canvas Plugin** (Browser Bridge Canvas) | `dotnet new deckx-browser-canvas -n MyBrowserCanvas` | `.deckxplugin` |
+| **DeckX Clock Face** (`IDeckXClockFace`) | `dotnet new deckx-clock -n MyClock` | `.deckxclock` |
+| **DeckX Game Overlay** (`IDeckXGameOverlay`) | `dotnet new deckx-overlay -n MyOverlay` | `.deckxoverlay` |
 
 ### Using Visual Studio (GUI)
 1. Open **Visual Studio** → **Create a new project**.
 2. Search for **`DeckX`**.
-3. Select any of the 6 templates (**DeckX Button Action**, **DeckX Touch Canvas**, **DeckX Browser Action**, **DeckX Browser Canvas**, **DeckX Standby Clock**, or **DeckX Game Overlay HUD**) and click **Next**.
+3. Select any of the 6 templates (**DeckX Plugin**, **DeckX Canvas Plugin**, **DeckX Browser Plugin**, **DeckX Browser Canvas Plugin**, **DeckX Clock Face**, or **DeckX Game Overlay**) and click **Next**.
 
 ---
 
