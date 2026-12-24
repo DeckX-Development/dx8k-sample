@@ -1,6 +1,6 @@
 ﻿{
   "$schema": "https://deckx.app/schemas/game-overlay.schema.json",
-  "id": "",
+  "id": "com.deckx.__DECKX_LOWER_NAME__",
   "partnerId": "",
   "name": "Cyber Neon Telemetry HUD",
   "author": "DeckX Developer Community",

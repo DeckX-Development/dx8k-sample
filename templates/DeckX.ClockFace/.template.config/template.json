@@ -11,5 +11,16 @@
     "type": "project"
   },
   "sourceName": "DX8K.ClockFace.SampleTemplate",
-  "preferNameDirectory": true
+  "preferNameDirectory": true,
+  "symbols": {
+    "SafeLowerName": {
+      "type": "generated",
+      "generator": "casing",
+      "parameters": {
+        "source": "name",
+        "toLower": true
+      },
+      "replaces": "__DECKX_LOWER_NAME__"
+    }
+  }
 }
