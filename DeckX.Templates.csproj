@@ -3,7 +3,7 @@
   <PropertyGroup>
     <PackageType>Template</PackageType>
     <PackageId>DeckX.Templates</PackageId>
-    <PackageVersion>1.0.1</PackageVersion>
+    <PackageVersion>1.0.2</PackageVersion>
     <Title>DeckX DX8K Plugin &amp; Extension Templates</Title>
     <Authors>DeckX Development</Authors>
     <Company>DeckX Development</Company>
@@ -27,8 +27,8 @@
   <ItemGroup>
     <None Include="TEMPLATES_README.md" Pack="true" PackagePath="\" />
     <None Include="icon.png" Pack="true" PackagePath="\" />
-    <Content Include="DX8K-Sample-Windows\**\*"
-             Exclude="DX8K-Sample-Windows\**\bin\**;DX8K-Sample-Windows\**\obj\**;DX8K-Sample-Windows\**\releases\**;DX8K-Sample-Windows\**\*.deckxplugin;DX8K-Sample-Windows\**\*.deckxclock;DX8K-Sample-Windows\**\*.deckxoverlay" />
+    <Content Include="templates\**\*"
+             Exclude="templates\**\bin\**;templates\**\obj\**;templates\**\releases\**;templates\**\*.deckxplugin;templates\**\*.deckxclock;templates\**\*.deckxoverlay" />
     <Compile Remove="**\*" />
   </ItemGroup>
 
