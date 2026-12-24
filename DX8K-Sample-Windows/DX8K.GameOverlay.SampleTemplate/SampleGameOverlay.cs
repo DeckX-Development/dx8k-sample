@@ -1,7 +1,5 @@
 using System;
 using System.IO;
-using System.Threading;
-using System.Windows.Forms;
 using DeckX.Core.Models;
 using DeckX.Core.Plugins;
 using SkiaSharp;
@@ -82,27 +80,19 @@ public class SampleGameOverlay : IDeckXGameOverlay
     {
         if (string.IsNullOrEmpty(_packageDirectory)) return;
 
-        var thread = new Thread(() =>
+        try
         {
-            try
+            SettingsWindow.Show(_packageDirectory, () =>
             {
-                var result = SettingsWindow.ShowDialog(_packageDirectory);
                 _lastSettingsCheck = DateTime.MinValue;
                 RefreshSettingsCache();
-                if (result == DialogResult.OK)
-                {
-                    SettingsSaved?.Invoke();
-                }
-            }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Debug.WriteLine($"[SampleGameOverlay] Error showing settings: {ex.Message}");
-            }
-        });
-
-        thread.SetApartmentState(ApartmentState.STA);
-        thread.IsBackground = true;
-        thread.Start();
+                SettingsSaved?.Invoke();
+            });
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[SampleGameOverlay] Error showing settings: {ex.Message}");
+        }
     }
 
     /// <summary>

@@ -195,22 +195,14 @@ public class SampleClockFace : IDeckXClockFace
     /// </summary>
     public void OpenSettings()
     {
-        // Run on STA thread for native Windows Forms dialog
-        var thread = new Thread(() =>
+        try
         {
-            try
-            {
-                SettingsWindow.ShowDialog(_packageDirectory);
-            }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Debug.WriteLine($"[ClockFace] Error showing settings dialog: {ex.Message}");
-            }
-        });
-
-        thread.SetApartmentState(ApartmentState.STA);
-        thread.IsBackground = true;
-        thread.Start();
+            SettingsWindow.Show(_packageDirectory);
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[ClockFace] Error showing settings dialog: {ex.Message}");
+        }
     }
 
     public void OnShutdown()

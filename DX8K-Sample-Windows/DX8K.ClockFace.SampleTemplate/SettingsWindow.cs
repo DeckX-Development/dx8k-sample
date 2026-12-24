@@ -1,165 +1,99 @@
 using System;
-using System.Drawing;
 using System.IO;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using System.Windows.Forms;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Layout;
+using Avalonia.Media;
+using Avalonia.Threading;
 
 namespace DX8K.ClockFace.SampleTemplate;
 
 /// <summary>
-/// Dark-Themed Settings Window for the clock face plugin.
-/// Runs inside the same DLL, reading and writing settings.json.
+/// Cross-platform Dark-Themed Avalonia Settings Window for the clock face plugin.
+/// Works identically on Windows, Linux, and macOS, reading and writing settings.json.
 /// </summary>
 public static class SettingsWindow
 {
-    public static void ShowDialog(string packageDirectory)
+    public static void Show(string packageDirectory)
+    {
+        Dispatcher.UIThread.Post(() => ShowOnUiThread(packageDirectory));
+    }
+
+    private static void ShowOnUiThread(string packageDirectory)
     {
         string settingsPath = Path.Combine(packageDirectory, "settings.json");
 
-        using var form = new Form
+        var bgBrush = new SolidColorBrush(Color.Parse("#101118"));
+        var headerBg = new SolidColorBrush(Color.Parse("#161822"));
+        var inputBg = new SolidColorBrush(Color.Parse("#1C1E2A"));
+        var accentBrush = new SolidColorBrush(Color.Parse("#10B981"));
+        var mutedBrush = new SolidColorBrush(Color.Parse("#94A3B8"));
+
+        var window = new Window
         {
-            Text = "DeckX — Standby Face Settings",
-            Size = new Size(540, 660),
-            StartPosition = FormStartPosition.CenterScreen,
-            FormBorderStyle = FormBorderStyle.FixedDialog,
-            MaximizeBox = false,
-            MinimizeBox = false,
-            BackColor = Color.FromArgb(16, 17, 24),
-            ForeColor = Color.FromArgb(235, 238, 245),
-            Font = new Font("Segoe UI", 9.5f, FontStyle.Regular)
+            Title = "DeckX — Standby Face Settings",
+            Width = 520,
+            Height = 640,
+            CanResize = false,
+            WindowStartupLocation = WindowStartupLocation.CenterScreen,
+            Background = bgBrush,
+            Foreground = Brushes.White
         };
 
-        // Header Panel
-        var headerPanel = new Panel
-        {
-            Dock = DockStyle.Top,
-            Height = 74,
-            BackColor = Color.FromArgb(22, 24, 34),
-            Padding = new Padding(24, 14, 24, 14)
-        };
+        var cityBox = MakeInput(inputBg, "Colombo");
+        var apiKeyBox = MakeInput(inputBg, "");
 
-        var titleLabel = new Label
-        {
-            Text = "Standby Face Settings",
-            Font = new Font("Segoe UI", 13f, FontStyle.Bold),
-            ForeColor = Color.White,
-            AutoSize = true,
-            Location = new Point(24, 14)
-        };
+        var celsiusRadio = new RadioButton { Content = "Celsius (°C)", IsChecked = true, Foreground = Brushes.White, GroupName = "TempUnit" };
+        var fahrenheitRadio = new RadioButton { Content = "Fahrenheit (°F)", Foreground = Brushes.White, GroupName = "TempUnit" };
 
-        var subTitleLabel = new Label
-        {
-            Text = "Configure live weather parameters, typography, and accent colors",
-            Font = new Font("Segoe UI", 8.5f),
-            ForeColor = Color.FromArgb(148, 163, 184),
-            AutoSize = true,
-            Location = new Point(24, 42)
-        };
-
-        headerPanel.Controls.Add(titleLabel);
-        headerPanel.Controls.Add(subTitleLabel);
-
-        // Content Panel
-        var contentPanel = new Panel
-        {
-            Dock = DockStyle.Fill,
-            Padding = new Padding(24, 16, 24, 16),
-            AutoScroll = true
-        };
-
-        int currentY = 10;
-
-        // Section 1: Weather
-        contentPanel.Controls.Add(CreateSectionHeader("WEATHER PROVIDER & LOCATION", ref currentY));
-
-        contentPanel.Controls.Add(CreateFieldLabel("City Name or Query (e.g. Colombo, London):", ref currentY));
-        var cityBox = CreateStyledTextBox(ref currentY);
-        contentPanel.Controls.Add(cityBox);
-
-        contentPanel.Controls.Add(CreateFieldLabel("OpenWeatherMap API Key (Optional):", ref currentY));
-        var apiKeyBox = CreateStyledTextBox(ref currentY);
-        contentPanel.Controls.Add(apiKeyBox);
-
-        contentPanel.Controls.Add(CreateFieldLabel("Temperature Unit:", ref currentY));
-        var tempPanel = new FlowLayoutPanel { Location = new Point(0, currentY), Size = new Size(470, 32), FlowDirection = FlowDirection.LeftToRight };
-        var celsiusRadio = new RadioButton { Text = "Celsius (°C)", Checked = true, AutoSize = true, ForeColor = Color.White, Margin = new Padding(0, 0, 20, 0) };
-        var fahrenheitRadio = new RadioButton { Text = "Fahrenheit (°F)", AutoSize = true, ForeColor = Color.White };
-        tempPanel.Controls.Add(celsiusRadio);
-        tempPanel.Controls.Add(fahrenheitRadio);
-        contentPanel.Controls.Add(tempPanel);
-        currentY += 36;
-
-        contentPanel.Controls.Add(CreateFieldLabel("Update Interval (Minutes):", ref currentY));
         var refreshNum = new NumericUpDown
         {
-            Location = new Point(0, currentY),
-            Size = new Size(120, 28),
-            BackColor = Color.FromArgb(28, 30, 42),
-            ForeColor = Color.White,
             Minimum = 5,
             Maximum = 180,
-            Value = 15
+            Value = 15,
+            Width = 130,
+            HorizontalAlignment = HorizontalAlignment.Left,
+            Background = inputBg,
+            Foreground = Brushes.White
         };
-        contentPanel.Controls.Add(refreshNum);
-        currentY += 40;
 
-        // Section 2: Clock & Styling
-        contentPanel.Controls.Add(CreateSectionHeader("CLOCK TYPOGRAPHY & ACCENTS", ref currentY));
-
-        contentPanel.Controls.Add(CreateFieldLabel("Time Format:", ref currentY));
-        var formatPanel = new FlowLayoutPanel { Location = new Point(0, currentY), Size = new Size(470, 32), FlowDirection = FlowDirection.LeftToRight };
-        var format24Radio = new RadioButton { Text = "24-Hour (14:30)", Checked = true, AutoSize = true, ForeColor = Color.White, Margin = new Padding(0, 0, 20, 0) };
-        var format12Radio = new RadioButton { Text = "12-Hour (02:30 PM)", AutoSize = true, ForeColor = Color.White };
-        formatPanel.Controls.Add(format24Radio);
-        formatPanel.Controls.Add(format12Radio);
-        contentPanel.Controls.Add(formatPanel);
-        currentY += 36;
+        var format24Radio = new RadioButton { Content = "24-Hour (14:30)", IsChecked = true, Foreground = Brushes.White, GroupName = "ClockFmt" };
+        var format12Radio = new RadioButton { Content = "12-Hour (02:30 PM)", Foreground = Brushes.White, GroupName = "ClockFmt" };
 
         var showSecondsCheck = new CheckBox
         {
-            Text = "Show Live Seconds Counter (:59)",
-            Location = new Point(0, currentY),
-            Size = new Size(300, 26),
-            Checked = true,
-            ForeColor = Color.White
+            Content = "Show Live Seconds Counter (:59)",
+            IsChecked = true,
+            Foreground = Brushes.White
         };
-        contentPanel.Controls.Add(showSecondsCheck);
-        currentY += 34;
 
-        contentPanel.Controls.Add(CreateFieldLabel("Accent Color Theme:", ref currentY));
         var accentCombo = new ComboBox
         {
-            Location = new Point(0, currentY),
-            Size = new Size(260, 28),
-            DropDownStyle = ComboBoxStyle.DropDownList,
-            BackColor = Color.FromArgb(28, 30, 42),
-            ForeColor = Color.White,
-            FlatStyle = FlatStyle.Flat
+            Width = 260,
+            HorizontalAlignment = HorizontalAlignment.Left,
+            Background = inputBg,
+            Foreground = Brushes.White,
+            ItemsSource = new[]
+            {
+                "Cyan Neon (#00FFCC)",
+                "Emerald Green (#10B981)",
+                "Cyber Gold (#F59E0B)",
+                "Neon Violet (#A855F7)",
+                "Ice Blue (#38BDF8)",
+                "Monochrome White (#FFFFFF)"
+            },
+            SelectedIndex = 0
         };
-        accentCombo.Items.AddRange(new object[]
-        {
-            "Cyan Neon (#00FFCC)",
-            "Emerald Green (#10B981)",
-            "Cyber Gold (#F59E0B)",
-            "Neon Violet (#A855F7)",
-            "Ice Blue (#38BDF8)",
-            "Monochrome White (#FFFFFF)"
-        });
-        accentCombo.SelectedIndex = 0;
-        contentPanel.Controls.Add(accentCombo);
-        currentY += 44;
 
-        var statusLabel = new Label
+        var statusLabel = new TextBlock
         {
-            Location = new Point(0, currentY),
-            Size = new Size(470, 24),
-            ForeColor = Color.FromArgb(16, 185, 129),
-            Font = new Font("Segoe UI", 9f, FontStyle.Bold)
+            Foreground = accentBrush,
+            FontWeight = FontWeight.SemiBold,
+            FontSize = 12
         };
-        contentPanel.Controls.Add(statusLabel);
 
-        // Load existing settings
         if (File.Exists(settingsPath))
         {
             try
@@ -169,20 +103,23 @@ public static class SettingsWindow
                 {
                     cityBox.Text = node["city"]?.ToString() ?? "Colombo";
                     apiKeyBox.Text = node["apiKey"]?.ToString() ?? string.Empty;
-                    if (node["temperatureUnit"]?.ToString() == "F") fahrenheitRadio.Checked = true;
-                    if (node["clockFormat"]?.ToString() == "12h") format12Radio.Checked = true;
-                    showSecondsCheck.Checked = node["showSeconds"]?.GetValue<bool>() ?? true;
+                    if (node["temperatureUnit"]?.ToString() == "F") fahrenheitRadio.IsChecked = true;
+                    if (node["clockFormat"]?.ToString() == "12h") format12Radio.IsChecked = true;
+                    showSecondsCheck.IsChecked = node["showSeconds"]?.GetValue<bool>() ?? true;
                     if (node["refreshIntervalMinutes"] != null && int.TryParse(node["refreshIntervalMinutes"]!.ToString(), out int mins))
                     {
-                        if (mins >= refreshNum.Minimum && mins <= refreshNum.Maximum) refreshNum.Value = mins;
+                        refreshNum.Value = Math.Clamp(mins, 5, 180);
                     }
                     string accent = node["accentColor"]?.ToString() ?? "#00FFCC";
-                    for (int i = 0; i < accentCombo.Items.Count; i++)
+                    if (accentCombo.ItemsSource is string[] items)
                     {
-                        if (accentCombo.Items[i]?.ToString()?.Contains(accent, StringComparison.OrdinalIgnoreCase) == true)
+                        for (int i = 0; i < items.Length; i++)
                         {
-                            accentCombo.SelectedIndex = i;
-                            break;
+                            if (items[i].Contains(accent, StringComparison.OrdinalIgnoreCase))
+                            {
+                                accentCombo.SelectedIndex = i;
+                                break;
+                            }
                         }
                     }
                 }
@@ -190,124 +127,139 @@ public static class SettingsWindow
             catch { }
         }
 
-        // Footer Actions Panel
-        var footerPanel = new Panel { Dock = DockStyle.Bottom, Height = 64, BackColor = Color.FromArgb(22, 24, 34), Padding = new Padding(24, 14, 24, 14) };
-
         var saveButton = new Button
         {
-            Text = "Save & Apply",
-            Size = new Size(130, 36),
-            Location = new Point(366, 14),
-            BackColor = Color.FromArgb(16, 185, 129),
-            ForeColor = Color.Black,
-            FlatStyle = FlatStyle.Flat,
-            Font = new Font("Segoe UI", 9.5f, FontStyle.Bold),
-            Cursor = Cursors.Hand
+            Content = "Save & Apply",
+            Background = accentBrush,
+            Foreground = Brushes.Black,
+            FontWeight = FontWeight.Bold,
+            Padding = new Thickness(18, 8),
+            CornerRadius = new CornerRadius(6)
         };
-        saveButton.FlatAppearance.BorderSize = 0;
-        saveButton.Click += (s, e) =>
+        saveButton.Click += async (_, _) =>
         {
             try
             {
                 string accent = accentCombo.SelectedItem?.ToString() switch
                 {
-                    var txt when txt != null && txt.Contains("#10B981") => "#10B981",
-                    var txt when txt != null && txt.Contains("#F59E0B") => "#F59E0B",
-                    var txt when txt != null && txt.Contains("#A855F7") => "#A855F7",
-                    var txt when txt != null && txt.Contains("#38BDF8") => "#38BDF8",
-                    var txt when txt != null && txt.Contains("#FFFFFF") => "#FFFFFF",
+                    string txt when txt.Contains("#10B981") => "#10B981",
+                    string txt when txt.Contains("#F59E0B") => "#F59E0B",
+                    string txt when txt.Contains("#A855F7") => "#A855F7",
+                    string txt when txt.Contains("#38BDF8") => "#38BDF8",
+                    string txt when txt.Contains("#FFFFFF") => "#FFFFFF",
                     _ => "#00FFCC"
                 };
 
                 var obj = new JsonObject
                 {
-                    ["city"] = cityBox.Text.Trim(),
-                    ["apiKey"] = apiKeyBox.Text.Trim(),
-                    ["temperatureUnit"] = fahrenheitRadio.Checked ? "F" : "C",
-                    ["clockFormat"] = format12Radio.Checked ? "12h" : "24h",
-                    ["showSeconds"] = showSecondsCheck.Checked,
+                    ["city"] = (cityBox.Text ?? "").Trim(),
+                    ["apiKey"] = (apiKeyBox.Text ?? "").Trim(),
+                    ["temperatureUnit"] = fahrenheitRadio.IsChecked == true ? "F" : "C",
+                    ["clockFormat"] = format12Radio.IsChecked == true ? "12h" : "24h",
+                    ["showSeconds"] = showSecondsCheck.IsChecked == true,
                     ["accentColor"] = accent,
-                    ["refreshIntervalMinutes"] = (int)refreshNum.Value
+                    ["refreshIntervalMinutes"] = (int)(refreshNum.Value ?? 15)
                 };
 
                 Directory.CreateDirectory(packageDirectory);
                 File.WriteAllText(settingsPath, JsonSerializer.Serialize(obj, new JsonSerializerOptions { WriteIndented = true }));
-                statusLabel.Text = "Settings saved successfully! Updating standby face...";
-                statusLabel.ForeColor = Color.FromArgb(16, 185, 129);
+                statusLabel.Text = "Settings saved! Updating standby face...";
+                statusLabel.Foreground = accentBrush;
 
-                var timer = new System.Windows.Forms.Timer { Interval = 600 };
-                timer.Tick += (_, _) => { timer.Stop(); form.Close(); };
-                timer.Start();
+                await System.Threading.Tasks.Task.Delay(450);
+                window.Close();
             }
             catch (Exception ex)
             {
                 statusLabel.Text = $"Error saving: {ex.Message}";
-                statusLabel.ForeColor = Color.FromArgb(239, 68, 68);
+                statusLabel.Foreground = new SolidColorBrush(Color.Parse("#EF4444"));
             }
         };
 
-        var cancelButton = new Button
+        var closeButton = new Button
         {
-            Text = "Close",
-            Size = new Size(90, 36),
-            Location = new Point(266, 14),
-            BackColor = Color.FromArgb(42, 45, 60),
-            ForeColor = Color.White,
-            FlatStyle = FlatStyle.Flat,
-            Cursor = Cursors.Hand
+            Content = "Close",
+            Background = new SolidColorBrush(Color.Parse("#2A2D3C")),
+            Foreground = Brushes.White,
+            Padding = new Thickness(16, 8),
+            CornerRadius = new CornerRadius(6)
         };
-        cancelButton.FlatAppearance.BorderSize = 0;
-        cancelButton.Click += (s, e) => form.Close();
+        closeButton.Click += (_, _) => window.Close();
 
-        footerPanel.Controls.Add(cancelButton);
-        footerPanel.Controls.Add(saveButton);
+        var root = new DockPanel();
 
-        form.Controls.Add(contentPanel);
-        form.Controls.Add(footerPanel);
-        form.Controls.Add(headerPanel);
+        var header = new Border
+        {
+            Background = headerBg,
+            Padding = new Thickness(24, 14),
+            Child = new StackPanel
+            {
+                Spacing = 2,
+                Children =
+                {
+                    new TextBlock { Text = "Standby Face Settings", FontSize = 17, FontWeight = FontWeight.Bold, Foreground = Brushes.White },
+                    new TextBlock { Text = "Configure live weather parameters, typography, and accent colors", FontSize = 11.5, Foreground = mutedBrush }
+                }
+            }
+        };
+        DockPanel.SetDock(header, Dock.Top);
 
-        form.ShowDialog();
+        var footer = new Border
+        {
+            Background = headerBg,
+            Padding = new Thickness(24, 12),
+            Child = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                HorizontalAlignment = HorizontalAlignment.Right,
+                Spacing = 10,
+                Children = { closeButton, saveButton }
+            }
+        };
+        DockPanel.SetDock(footer, Dock.Bottom);
+
+        var body = new ScrollViewer
+        {
+            Content = new StackPanel
+            {
+                Margin = new Thickness(24, 16),
+                Spacing = 10,
+                Children =
+                {
+                    MakeSection("WEATHER PROVIDER & LOCATION", accentBrush),
+                    MakeLabel("City Name or Query (e.g. Colombo, London):"),
+                    cityBox,
+                    MakeLabel("OpenWeatherMap API Key (Optional):"),
+                    apiKeyBox,
+                    MakeLabel("Temperature Unit:"),
+                    new StackPanel { Orientation = Orientation.Horizontal, Spacing = 20, Children = { celsiusRadio, fahrenheitRadio } },
+                    MakeLabel("Update Interval (Minutes):"),
+                    refreshNum,
+                    MakeSection("CLOCK TYPOGRAPHY & ACCENTS", accentBrush),
+                    MakeLabel("Time Format:"),
+                    new StackPanel { Orientation = Orientation.Horizontal, Spacing = 20, Children = { format24Radio, format12Radio } },
+                    showSecondsCheck,
+                    MakeLabel("Accent Color Theme:"),
+                    accentCombo,
+                    statusLabel
+                }
+            }
+        };
+
+        root.Children.Add(header);
+        root.Children.Add(footer);
+        root.Children.Add(body);
+
+        window.Content = root;
+        window.Show();
     }
 
-    private static Label CreateSectionHeader(string text, ref int y)
-    {
-        var lbl = new Label
-        {
-            Text = text,
-            Location = new Point(0, y),
-            Size = new Size(470, 22),
-            Font = new Font("Segoe UI", 9f, FontStyle.Bold),
-            ForeColor = Color.FromArgb(16, 185, 129)
-        };
-        y += 26;
-        return lbl;
-    }
+    private static TextBlock MakeSection(string text, IBrush color) =>
+        new() { Text = text, FontSize = 11.5, FontWeight = FontWeight.Bold, Foreground = color, Margin = new Thickness(0, 6, 0, 2) };
 
-    private static Label CreateFieldLabel(string text, ref int y)
-    {
-        var lbl = new Label
-        {
-            Text = text,
-            Location = new Point(0, y),
-            Size = new Size(470, 20),
-            Font = new Font("Segoe UI", 9f),
-            ForeColor = Color.FromArgb(203, 213, 225)
-        };
-        y += 22;
-        return lbl;
-    }
+    private static TextBlock MakeLabel(string text) =>
+        new() { Text = text, FontSize = 12, Foreground = new SolidColorBrush(Color.Parse("#CBD5E1")) };
 
-    private static TextBox CreateStyledTextBox(ref int y)
-    {
-        var box = new TextBox
-        {
-            Location = new Point(0, y),
-            Size = new Size(470, 28),
-            BackColor = Color.FromArgb(28, 30, 42),
-            ForeColor = Color.White,
-            BorderStyle = BorderStyle.FixedSingle
-        };
-        y += 38;
-        return box;
-    }
+    private static TextBox MakeInput(IBrush bg, string initial) =>
+        new() { Text = initial, Background = bg, Foreground = Brushes.White, Padding = new Thickness(8, 6) };
 }
