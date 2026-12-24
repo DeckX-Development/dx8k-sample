@@ -117,7 +117,7 @@ DX8K.GameOverlay.SampleTemplate/
 ├── settings.json                            # Default user configuration contract
 ├── preview.png                              # 16:9 thumbnail for the DeckX Studio Gallery
 ├── SampleGameOverlay.cs                     # Core plugin implementing IDeckXGameOverlay & SkiaSharp HUD
-├── SettingsWindow.cs                        # Integrated dark WinForms GUI settings dialog
+├── SettingsWindow.cs                        # Cross-platform dark Avalonia GUI settings dialog
 ├── README.md                                # Quick-start summary
 ├── DEVELOPER_GUIDE.md                       # This deep-dive architecture document
 ├── DX8K_GameOverlay_Developer_Guide.pdf     # Graphical reference guide
@@ -129,13 +129,13 @@ DX8K.GameOverlay.SampleTemplate/
 
 ## 4. Deep Dive: Project Configuration & Auto-Packer (`.csproj`)
 
-The project targets `.net8.0-windows` with `<UseWindowsForms>true</UseWindowsForms>` for the embedded settings dialog, while referencing `SkiaSharp` and `DeckX.Core`:
+The project targets cross-platform **`net8.0`** (Windows, Linux, and macOS) using **Avalonia** (`PrivateAssets="all"`, provided at runtime by DeckX Control Studio) alongside `SkiaSharp` and `DeckX.Core`:
 
 ```xml
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net8.0-windows</TargetFramework>
-    <UseWindowsForms>true</UseWindowsForms>
+    <TargetFramework>net8.0</TargetFramework>
+    <!-- Cross-platform Avalonia UI -->
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>

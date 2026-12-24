@@ -69,7 +69,7 @@ A Clock Face plugin is a single C# DLL compiled into a self-contained `.deckxclo
    │            DX8K.ClockFace.SampleTemplate               │
    │                                                        │
    │  • SampleClockFace.cs      (IDeckXClockFace)           │
-   │  • SettingsWindow.cs       (Dark WinForms Dialog)      │
+   │  • SettingsWindow.cs       (Dark Avalonia Dialog)      │
    │  • settings.json           (User Config State)         │
    │  • clock.json              (Package Manifest)          │
    └────────────────────────────────────────────────────────┘
@@ -93,7 +93,7 @@ stateDiagram-v2
     }
 
     StandbyActive --> SettingsOpened: User clicks ⚙ in DeckX Studio
-    SettingsOpened --> SettingsSaved: SettingsWindow.ShowDialog() (STA Thread)
+    SettingsOpened --> SettingsSaved: SettingsWindow.Show() (Avalonia UI Thread)
     SettingsSaved --> StandbyActive: Writes settings.json -> Cache refreshed
 
     StandbyActive --> StandbyInactive: Physical touch / Button pressed / Wake deck
@@ -113,7 +113,7 @@ DX8K.ClockFace.SampleTemplate/
 ├── settings.json                          # Default user configuration contract
 ├── preview.png                            # 16:9 thumbnail for the DeckX card gallery
 ├── SampleClockFace.cs                     # Main class implementing IDeckXClockFace & SkiaSharp HUD
-├── SettingsWindow.cs                      # Self-contained dark WinForms GUI settings dialog
+├── SettingsWindow.cs                      # Cross-platform dark Avalonia GUI settings dialog
 ├── README.md                              # Quick-start summary
 ├── DEVELOPER_GUIDE.md                     # This deep-dive architecture document
 ├── DX8K_ClockFace_Developer_Guide.pdf     # Graphical reference guide
@@ -125,13 +125,14 @@ DX8K.ClockFace.SampleTemplate/
 
 ## 4. Deep Dive: Project Configuration & Auto-Packer (`.csproj`)
 
-The project uses the `net8.0-windows` target framework with `<UseWindowsForms>true</UseWindowsForms>` so that the embedded `SettingsWindow` can render natively without requiring WPF or external UI dependencies:
+The project targets cross-platform **`net8.0`** (Windows, Linux, and macOS) using **Avalonia** (`PrivateAssets="all"`, provided at runtime by DeckX Control Studio):
 
 ```xml
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net8.0-windows</TargetFramework>
-    <UseWindowsForms>true</UseWindowsForms>
+    <TargetFramework>net8.0</TargetFramework>
+    <UseWindowsForms>false</UseWindowsForms> <!-- Cross-platform Avalonia -->
+    <!-- Cross-platform Avalonia UI -->
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
