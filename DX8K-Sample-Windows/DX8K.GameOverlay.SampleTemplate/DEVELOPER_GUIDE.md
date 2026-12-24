@@ -783,3 +783,16 @@ Pure SkiaSharp **`IDeckXGameOverlay`** packages (DLLs that do **not** reference 
 - Game overlay packages that open a custom Avalonia UI `SettingsWindow` (`Avalonia.Controls`, such as this template's `SettingsWindow.cs`) currently run **in-process** so the settings window can be displayed directly.
 - Keep `RenderOverlay` fast and allocation-light; never perform blocking I/O or network calls inside `RenderOverlay`.
 - Always store settings, caches, and assets inside your overlay's own `packageDirectory` (`OnInitialize(string packageDirectory)`).
+
+
+---
+
+## Project Templates (`DeckX.Templates`)
+
+### Quick Start via `dotnet new` (No Visual Studio Required)
+```bash
+dotnet new install DeckX.Templates
+dotnet new deckx-overlay -n MyOverlay
+dotnet build -c Release
+```
+Keep templates and docs synced with `dotnet new update` — see [GETTING_STARTED_TEMPLATES.md](../../GETTING_STARTED_TEMPLATES.md) for all 6 templates.

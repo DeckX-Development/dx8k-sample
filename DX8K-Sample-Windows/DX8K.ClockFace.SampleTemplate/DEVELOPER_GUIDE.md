@@ -731,3 +731,16 @@ Pure SkiaSharp **`IDeckXClockFace`** packages (DLLs that do **not** reference `A
 ### 3. In-Process Exception
 - Clock face packages that open a custom Avalonia UI `SettingsWindow` (`Avalonia.Controls`, such as this template's `SettingsWindow.cs`) currently run **in-process** so the settings window can be displayed directly.
 - Always store settings, caches, and assets inside your clock face's own `packageDirectory` (`OnInitialize(string packageDirectory)`).
+
+
+---
+
+## Project Templates (`DeckX.Templates`)
+
+### Quick Start via `dotnet new` (No Visual Studio Required)
+```bash
+dotnet new install DeckX.Templates
+dotnet new deckx-clock -n MyClock
+dotnet build -c Release
+```
+Keep templates and docs synced with `dotnet new update` — see [GETTING_STARTED_TEMPLATES.md](../../GETTING_STARTED_TEMPLATES.md) for all 6 templates.

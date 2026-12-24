@@ -417,3 +417,32 @@ DeckX Control Studio runs **`BrowserBridgeService` Canvas plugins (`IDeckXCanvas
 - **Limits:** `512 MB` RAM cap, `BELOW_NORMAL` CPU priority, `10s` action timeout, `2s` render timeout (reuses last cached frame), `ACTIVE_PROCESS_LIMIT = 1` without `"process"` permission, and UI/clipboard/`ExitWindows` restrictions.
 - Always store runtime data using **`_context.ResolveDataPath(...)`** inside `_context.DataDirectory`.
 - **In-Process Exception:** Only plugins that provide custom Avalonia UI settings views (`Avalonia.Controls` / `CreateSettingsView`) currently run in-process.
+
+
+---
+
+## Project Templates (`DeckX.Templates`) & Image Icons
+
+### Quick Start via `dotnet new` (No Visual Studio Required)
+```bash
+dotnet new install DeckX.Templates
+dotnet new deckx-browser-canvas -n MyBrowserCanvas
+dotnet build -c Release
+```
+Keep templates and docs synced with `dotnet new update` — see [GETTING_STARTED_TEMPLATES.md](../../GETTING_STARTED_TEMPLATES.md) for all 6 templates.
+
+### Image Icons in `plugin.json` (`.png`, `.jpg`, `.jpeg`, `.webp`, `.bmp`)
+In addition to SVG vector paths, you can use raster images in `plugin.json` (paths are restricted inside your plugin folder — `..` traversal is blocked):
+```json
+{
+  "categoryIconPath": "assets/category.png",
+  "actions": [
+    {
+      "id": "browser.canvas",
+      "title": "My Browser Canvas",
+      "iconPath": "assets/canvas.png"
+    }
+  ]
+}
+```
+If an image path is provided (or placed in `categoryIcon` / `iconGeometry`), DeckX automatically displays the image instead of the default star vector.

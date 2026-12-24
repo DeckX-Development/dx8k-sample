@@ -839,3 +839,32 @@ Capabilities are **denied by default** inside the sandbox unless explicitly decl
 - Always use **`_context.ResolveDataPath("file.json")`** — path traversal (`..`) outside `_context.DataDirectory` throws `UnauthorizedAccessException`.
 - Keep `RenderCanvas` fast and non-blocking (never perform HTTP calls inside `RenderCanvas`).
 - **In-Process Exception:** Only canvas plugins that include a custom Avalonia UI settings view (`CreateSettingsView` / `Avalonia.Controls`, like this template's `CanvasSampleSettingsView.cs`) currently run in-process. Plugins using `BrowserBridgeService` run **out-of-process** via IPC forwarding.
+
+
+---
+
+## Project Templates (`DeckX.Templates`) & Image Icons
+
+### Quick Start via `dotnet new` (No Visual Studio Required)
+```bash
+dotnet new install DeckX.Templates
+dotnet new deckx-canvas -n MyCanvas
+dotnet build -c Release
+```
+Keep templates and docs synced with `dotnet new update` — see [GETTING_STARTED_TEMPLATES.md](../../GETTING_STARTED_TEMPLATES.md) for all 6 templates.
+
+### Image Icons in `plugin.json` (`.png`, `.jpg`, `.jpeg`, `.webp`, `.bmp`)
+In addition to SVG vector paths, you can use raster images in `plugin.json` (paths are restricted inside your plugin folder — `..` traversal is blocked):
+```json
+{
+  "categoryIconPath": "assets/category.png",
+  "actions": [
+    {
+      "id": "my.canvas",
+      "title": "My Canvas",
+      "iconPath": "assets/my_canvas.png"
+    }
+  ]
+}
+```
+If an image path is provided (or placed in `categoryIcon` / `iconGeometry`), DeckX automatically displays the image instead of the default star vector.
