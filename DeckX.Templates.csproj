@@ -13,6 +13,7 @@
     <RepositoryUrl>https://github.com/DeckX-Development/dx8k-sample</RepositoryUrl>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>TEMPLATES_README.md</PackageReadmeFile>
+    <PackageIcon>icon.png</PackageIcon>
 
     <TargetFramework>netstandard2.0</TargetFramework>
     <IncludeContentInPack>true</IncludeContentInPack>
@@ -25,6 +26,7 @@
 
   <ItemGroup>
     <None Include="TEMPLATES_README.md" Pack="true" PackagePath="\" />
+    <None Include="icon.png" Pack="true" PackagePath="\" />
     <Content Include="DX8K-Sample-Windows\**\*"
              Exclude="DX8K-Sample-Windows\**\bin\**;DX8K-Sample-Windows\**\obj\**;DX8K-Sample-Windows\**\releases\**;DX8K-Sample-Windows\**\*.deckxplugin;DX8K-Sample-Windows\**\*.deckxclock;DX8K-Sample-Windows\**\*.deckxoverlay" />
     <Compile Remove="**\*" />
