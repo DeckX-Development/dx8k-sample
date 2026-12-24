@@ -1,0 +1,15 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "DeckX Development",
+  "classifications": [ "DeckX", "ClockFace", "Screensaver", "DX8K" ],
+  "identity": "DeckX.Templates.ClockFace",
+  "name": "DeckX Clock Face (DX8K)",
+  "shortName": "deckx-clock",
+  "description": "Creates a new DeckX standby Clock Face (.deckxclock) plugin using SkiaSharp.",
+  "tags": {
+    "language": "C#",
+    "type": "project"
+  },
+  "sourceName": "DX8K.ClockFace.SampleTemplate",
+  "preferNameDirectory": true
+}

@@ -1,0 +1,15 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "DeckX Development",
+  "classifications": [ "DeckX", "Browser", "Canvas", "DX8K" ],
+  "identity": "DeckX.Templates.BrowserCanvas",
+  "name": "DeckX Browser Bridge Canvas Plugin (DX8K)",
+  "shortName": "deckx-browser-canvas",
+  "description": "Creates a new DeckX Browser Bridge 480x272 Canvas plugin (IDeckXCanvasPlugin) for DX8K.",
+  "tags": {
+    "language": "C#",
+    "type": "project"
+  },
+  "sourceName": "DX8K.Plugin.BrowserCanvasTemplate",
+  "preferNameDirectory": true
+}

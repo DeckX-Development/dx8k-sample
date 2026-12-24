@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <PackageType>Template</PackageType>
+    <PackageId>DeckX.Templates</PackageId>
+    <PackageVersion>1.0.0</PackageVersion>
+    <Title>DeckX DX8K Plugin &amp; Extension Templates</Title>
+    <Authors>DeckX Development</Authors>
+    <Company>DeckX Development</Company>
+    <Description>Official dotnet new project templates for DeckX Control Pad (DX8K): Action Plugin, Canvas Plugin, Browser Bridge Plugin, Browser Canvas Plugin, Clock Face, and Game Overlay HUD.</Description>
+    <PackageTags>dotnet-new;templates;deckx;dx8k;plugin;canvas;clockface;gameoverlay</PackageTags>
+    <PackageProjectUrl>https://developers.deckx.com.lk/</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/DeckX-Development/dx8k-sample</RepositoryUrl>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>TEMPLATES_README.md</PackageReadmeFile>
+
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <IncludeContentInPack>true</IncludeContentInPack>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <ContentTargetFolders>content</ContentTargetFolders>
+    <NoWarn>$(NoWarn);NU5128</NoWarn>
+    <NoDefaultExcludes>true</NoDefaultExcludes>
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="TEMPLATES_README.md" Pack="true" PackagePath="\" />
+    <Content Include="DX8K-Sample-Windows\**\*"
+             Exclude="DX8K-Sample-Windows\**\bin\**;DX8K-Sample-Windows\**\obj\**;DX8K-Sample-Windows\**\releases\**;DX8K-Sample-Windows\**\*.deckxplugin;DX8K-Sample-Windows\**\*.deckxclock;DX8K-Sample-Windows\**\*.deckxoverlay" />
+    <Compile Remove="**\*" />
+  </ItemGroup>
+
+</Project>

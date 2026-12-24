@@ -1,0 +1,15 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "DeckX Development",
+  "classifications": [ "DeckX", "Canvas", "Plugin", "DX8K" ],
+  "identity": "DeckX.Templates.Canvas",
+  "name": "DeckX Canvas Plugin (DX8K)",
+  "shortName": "deckx-canvas",
+  "description": "Creates a new DeckX 480x272 SkiaSharp Canvas plugin (IDeckXCanvasPlugin) for DX8K.",
+  "tags": {
+    "language": "C#",
+    "type": "project"
+  },
+  "sourceName": "DX8K.Plugin.CanvasSampleTemplate",
+  "preferNameDirectory": true
+}
