@@ -795,4 +795,5 @@ dotnet new install DeckX.Templates
 dotnet new deckx-overlay -n MyOverlay
 dotnet build -c Release
 ```
-Keep templates and docs synced with `dotnet new update` — see [GETTING_STARTED_TEMPLATES.md](../../GETTING_STARTED_TEMPLATES.md) for all 6 templates.
+- Automatically sets `"id": "com.deckx.myoverlay"` in `overlay.json` and outputs `releases/MyOverlay.deckxoverlay`.
+- Keep templates and docs synced with `dotnet new update` — see [GETTING_STARTED_TEMPLATES.md](../../GETTING_STARTED_TEMPLATES.md) for all 6 templates.

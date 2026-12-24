@@ -744,4 +744,5 @@ dotnet new install DeckX.Templates
 dotnet new deckx-clock -n MyClock
 dotnet build -c Release
 ```
-Keep templates and docs synced with `dotnet new update` — see [GETTING_STARTED_TEMPLATES.md](../../GETTING_STARTED_TEMPLATES.md) for all 6 templates.
+- Automatically sets `"id": "com.deckx.myclock"` in `clock.json` and outputs `releases/MyClock.deckxclock`.
+- Keep templates and docs synced with `dotnet new update` — see [GETTING_STARTED_TEMPLATES.md](../../GETTING_STARTED_TEMPLATES.md) for all 6 templates.

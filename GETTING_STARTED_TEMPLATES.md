@@ -85,7 +85,7 @@ cd MyPlugin
 ```
 
 Key files included in every template:
-- **`plugin.json` / `clock.json` / `overlay.json`** — ID, name, version, actions, image/vector icons (`categoryIconPath` / `iconPath` / `iconGeometry`), and required permissions (`"network"`, `"process"`, `"browser"`).
+- **`plugin.json` / `clock.json` / `overlay.json`** — auto-generated unique `"id"` (`com.deckx.<lowercase-name>`, e.g., `com.deckx.myplugin`), name, version, actions, image/vector icons (`categoryIconPath` / `iconPath` / `iconGeometry`), and required permissions (`"network"`, `"process"`, `"browser"`).
 - **Main C# file** (e.g., `SamplePlugin.cs`) — action triggers, hold/release hooks, live key updates, or SkiaSharp rendering.
 - **`DEVELOPER_GUIDE.md`** — full API reference, **Out-of-Process Sandbox & OS-Level Security Rules**, localization, and packaging details.
 
@@ -97,7 +97,7 @@ Key files included in every template:
 dotnet build -c Release
 ```
 
-The built-in `.csproj` auto-packer automatically generates your distributable package (`.deckxplugin` / `.deckxclock` / `.deckxoverlay`) inside the **`releases/`** folder.
+The built-in `.csproj` auto-packer automatically generates your distributable package named after your project (e.g., `releases/MyPlugin.deckxplugin`, `releases/MyClock.deckxclock`, or `releases/MyOverlay.deckxoverlay`) inside the **`releases/`** folder.
 
 ---
 

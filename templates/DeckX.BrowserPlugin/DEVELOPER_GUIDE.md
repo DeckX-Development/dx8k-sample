@@ -465,7 +465,8 @@ dotnet new install DeckX.Templates
 dotnet new deckx-browser -n MyBrowserPlugin
 dotnet build -c Release
 ```
-Keep templates and docs synced with `dotnet new update` — see [GETTING_STARTED_TEMPLATES.md](../../GETTING_STARTED_TEMPLATES.md) for all 6 templates.
+- Automatically sets `"id": "com.deckx.mybrowserplugin"` in `plugin.json` and outputs `releases/MyBrowserPlugin.deckxplugin`.
+- Keep templates and docs synced with `dotnet new update` — see [GETTING_STARTED_TEMPLATES.md](../../GETTING_STARTED_TEMPLATES.md) for all 6 templates.
 
 ### Image Icons in `plugin.json` (`.png`, `.jpg`, `.jpeg`, `.webp`, `.bmp`)
 In addition to SVG vector paths, you can use raster images in `plugin.json` (paths are restricted inside your plugin folder — `..` traversal is blocked):

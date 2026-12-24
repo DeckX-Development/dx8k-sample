@@ -19,6 +19,8 @@ dotnet new install DeckX.Templates
 | `dotnet new deckx-clock -n MyClock` | **DeckX Clock Face** (`.deckxclock`) |
 | `dotnet new deckx-overlay -n MyOverlay` | **DeckX Game Overlay** (`.deckxoverlay`) |
 
+Every template automatically sets a unique manifest `"id"` (`com.deckx.<lowercase-name>`) and packages `releases/<ProjectName>.deckxplugin` (or `.deckxclock` / `.deckxoverlay`) on `dotnet build -c Release`.
+
 ## Keep Templates & Docs Up to Date
 
 ```bash

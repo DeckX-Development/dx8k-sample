@@ -1,40 +1,44 @@
 # DeckX Sample Templates (dx8k-sample)
 
-Official developer sample templates for **DeckX Control Studio** and DeckX devices (.NET 8).
+Official developer project templates and guides for **DeckX Control Studio** and DeckX devices (.NET 8, Windows & Linux).
 
-This repository contains ready-to-use template projects and developer guides for building plugins, canvas widgets, clock faces, and game overlays for DeckX.
+This repository powers the **`DeckX.Templates`** NuGet package (`dotnet new install DeckX.Templates`) and contains cross-platform templates for building plugins, canvas widgets, clock faces, and game overlays.
 
 ---
 
 ## 📦 Included Templates
 
-| Template | Type | Description | Deep Dive Guide |
-| :--- | :--- | :--- | :--- |
-| [**DX8K.Plugin.SampleTemplate**](./DX8K-Sample-Windows/DX8K.Plugin.SampleTemplate) | 🔲 **Button Plugin** | 8-Key hardware button plugin template demonstrating dynamic button actions, two-way state toggles, click counters, custom borders, and live telemetry tickers. | [Developer Guide](./DX8K-Sample-Windows/DX8K.Plugin.SampleTemplate/DEVELOPER_GUIDE.md) |
-| [**DX8K.Plugin.CanvasSampleTemplate**](./DX8K-Sample-Windows/DX8K.Plugin.CanvasSampleTemplate) | 🎨 **Canvas Plugin** | Full-canvas (480x272) rendering plugin template for rich custom UI, graphics, and capacitive touch controls. | [Developer Guide](./DX8K-Sample-Windows/DX8K.Plugin.CanvasSampleTemplate/DEVELOPER_GUIDE.md) |
-| [**DX8K.Plugin.BrowserSampleTemplate**](./DX8K-Sample-Windows/DX8K.Plugin.BrowserSampleTemplate) | 🌐 **Browser Plugin** | 8-Key plugin template integrating with the DeckX Browser Bridge Chrome/Edge extension. | [Developer Guide](./DX8K-Sample-Windows/DX8K.Plugin.BrowserSampleTemplate/DEVELOPER_GUIDE.md) |
-| [**DX8K.Plugin.BrowserCanvasTemplate**](./DX8K-Sample-Windows/DX8K.Plugin.BrowserCanvasTemplate) | 🖥️ **Browser Canvas** | Full-screen (480x272) interactive browser dashboard template using DeckX Browser Bridge. | [Developer Guide](./DX8K-Sample-Windows/DX8K.Plugin.BrowserCanvasTemplate/DEVELOPER_GUIDE.md) |
-| [**DX8K.ClockFace.SampleTemplate**](./DX8K-Sample-Windows/DX8K.ClockFace.SampleTemplate) | ⏰ **Clock Face** | Custom standby/active digital & analog clock face template for DeckX. | [Developer Guide](./DX8K-Sample-Windows/DX8K.ClockFace.SampleTemplate/DEVELOPER_GUIDE.md) |
-| [**DX8K.GameOverlay.SampleTemplate**](./DX8K-Sample-Windows/DX8K.GameOverlay.SampleTemplate) | 🎮 **Game Overlay** | Full-screen in-game monitoring and hardware telemetry HUD overlay template. | [Developer Guide](./DX8K-Sample-Windows/DX8K.GameOverlay.SampleTemplate/DEVELOPER_GUIDE.md) |
+| Template Folder | Short Name (`dotnet new`) | Type | Description | Deep Dive Guide |
+| :--- | :--- | :--- | :--- | :--- |
+| [**DeckX.Plugin**](./templates/DeckX.Plugin) | `deckx-plugin` | 🔲 **Button Plugin** | 8-Key hardware button plugin template demonstrating dynamic actions, two-way state toggles, click counters, custom borders, and live telemetry tickers. | [Developer Guide](./templates/DeckX.Plugin/DEVELOPER_GUIDE.md) |
+| [**DeckX.CanvasPlugin**](./templates/DeckX.CanvasPlugin) | `deckx-canvas` | 🎨 **Canvas Plugin** | Full-canvas (480×272) SkiaSharp rendering plugin template for rich custom UI, graphics, and capacitive touch controls. | [Developer Guide](./templates/DeckX.CanvasPlugin/DEVELOPER_GUIDE.md) |
+| [**DeckX.BrowserPlugin**](./templates/DeckX.BrowserPlugin) | `deckx-browser` | 🌐 **Browser Plugin** | 8-Key plugin template integrating with the DeckX Browser Bridge Chrome/Edge extension over sandboxed IPC. | [Developer Guide](./templates/DeckX.BrowserPlugin/DEVELOPER_GUIDE.md) |
+| [**DeckX.BrowserCanvasPlugin**](./templates/DeckX.BrowserCanvasPlugin) | `deckx-browser-canvas` | 🖥️ **Browser Canvas** | Full-screen (480×272) interactive browser dashboard template using DeckX Browser Bridge. | [Developer Guide](./templates/DeckX.BrowserCanvasPlugin/DEVELOPER_GUIDE.md) |
+| [**DeckX.ClockFace**](./templates/DeckX.ClockFace) | `deckx-clock` | ⏰ **Clock Face** | Custom standby/active digital & analog clock face template (`.deckxclock`) with Avalonia settings UI. | [Developer Guide](./templates/DeckX.ClockFace/DEVELOPER_GUIDE.md) |
+| [**DeckX.GameOverlay**](./templates/DeckX.GameOverlay) | `deckx-overlay` | 🎮 **Game Overlay** | Full-screen in-game monitoring and hardware telemetry HUD overlay template (`.deckxoverlay`) with Avalonia settings UI. | [Developer Guide](./templates/DeckX.GameOverlay/DEVELOPER_GUIDE.md) |
 
 ---
 
 ## 🛠️ Prerequisites
 
 - [.NET 8.0 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) or later
-- Visual Studio 2022 / VS Code / JetBrains Rider
-- [DeckX Control Studio](https://github.com/Nactro-Development/DeckX-Control-Studio)
+- Visual Studio 2022 / VS Code / JetBrains Rider (or .NET CLI)
+- [DeckX Control Studio](https://github.com/DeckX-Development/DeckX-Control-Studio)
 
 ---
 
-## 🚀 Getting Started
+## 🚀 Quick Start (Recommended: NuGet Templates)
 
-1. Clone this repository:
+1. Install the official templates once:
    ```bash
-   git clone https://github.com/DeckX-Development/dx8k-sample.git
+   dotnet new install DeckX.Templates
    ```
-2. Navigate to the desired template folder inside `DX8K-Sample-Windows`:
+2. Create a new project with your own name:
    ```bash
-   cd dx8k-sample/DX8K-Sample-Windows/DX8K.Plugin.SampleTemplate
+   dotnet new deckx-plugin -n MyAwesomePlugin
+   cd MyAwesomePlugin
    ```
-3. Check the template's `README.md` and included `DEVELOPER_GUIDE.md` for detailed build and setup instructions.
+   - Automatically sets `"id": "com.deckx.myawesomeplugin"` in `plugin.json` (or `clock.json` / `overlay.json`).
+   - Automatically builds **`releases/MyAwesomePlugin.deckxplugin`** (or `.deckxclock` / `.deckxoverlay`) when you run `dotnet build -c Release`.
+
+See [GETTING_STARTED_TEMPLATES.md](./GETTING_STARTED_TEMPLATES.md) for Visual Studio, CLI, and update instructions.
