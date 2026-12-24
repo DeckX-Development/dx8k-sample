@@ -993,7 +993,7 @@ Capabilities are **denied by default** inside the sandbox unless explicitly decl
 ### Quick Start via `dotnet new` (No Visual Studio Required)
 ```bash
 dotnet new install DeckX.Templates
-dotnet new deckx-plugin -n MyPlugin
+dotnet new deckx-action -n MyPlugin
 dotnet build -c Release
 ```
 Keep templates and docs synced with `dotnet new update` — see [GETTING_STARTED_TEMPLATES.md](../../GETTING_STARTED_TEMPLATES.md) for all 6 templates.

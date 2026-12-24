@@ -12,12 +12,12 @@ dotnet new install DeckX.Templates
 
 | Command | Description |
 | :--- | :--- |
-| `dotnet new deckx-plugin -n MyPlugin` | Action Plugin (`IDeckXPlugin`) |
-| `dotnet new deckx-canvas -n MyCanvas` | 480×272 SkiaSharp Canvas Plugin (`IDeckXCanvasPlugin`) |
-| `dotnet new deckx-browser -n MyBrowserPlugin` | Browser Bridge Action Plugin (sandboxed IPC) |
-| `dotnet new deckx-browser-canvas -n MyBrowserCanvas` | Browser Bridge Canvas Plugin (sandboxed IPC) |
-| `dotnet new deckx-clock -n MyClock` | Standby Clock Face (`.deckxclock`) |
-| `dotnet new deckx-overlay -n MyOverlay` | Game Overlay HUD (`.deckxoverlay`) |
+| `dotnet new deckx-action -n MyPlugin` | **DeckX Button Action** (`IDeckXPlugin`) |
+| `dotnet new deckx-canvas -n MyCanvas` | **DeckX Touch Canvas** (480×272 SkiaSharp `IDeckXCanvasPlugin`) |
+| `dotnet new deckx-browser -n MyBrowserPlugin` | **DeckX Browser Action** (Chrome/Edge bridge over sandboxed IPC) |
+| `dotnet new deckx-browser-canvas -n MyBrowserCanvas` | **DeckX Browser Canvas** (Browser bridge 480×272 canvas) |
+| `dotnet new deckx-clock -n MyClock` | **DeckX Standby Clock** (`.deckxclock`) |
+| `dotnet new deckx-overlay -n MyOverlay` | **DeckX Game Overlay HUD** (`.deckxoverlay`) |
 
 ## Keep Templates & Docs Up to Date
 

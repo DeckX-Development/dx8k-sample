@@ -3,7 +3,7 @@
   "author": "DeckX Development",
   "classifications": [ "DeckX", "ClockFace", "Screensaver", "DX8K" ],
   "identity": "DeckX.Templates.ClockFace",
-  "name": "DeckX Clock Face (DX8K)",
+  "name": "DeckX Standby Clock",
   "shortName": "deckx-clock",
   "description": "Creates a new DeckX standby Clock Face (.deckxclock) plugin using SkiaSharp.",
   "tags": {
