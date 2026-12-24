@@ -8,8 +8,31 @@ Build plugins, canvas dashboards, browser bridge extensions, clock faces, and ga
 
 ## Prerequisites
 
-- **.NET 8.0 SDK** or later (`dotnet --version`)
+- **.NET 8.0 SDK** or later (`dotnet --version`) — **Visual Studio is NOT required!** You can use pure CLI + any text editor (VS Code, Notepad++, Cursor, Neovim, etc.).
 - Optional: **Visual Studio 2022+** or **VS Code** with C# Dev Kit
+
+---
+
+## Quick Start: Pure CLI (No Visual Studio Needed)
+
+Copy and run these 4 commands in PowerShell, Command Prompt, Bash, or Terminal:
+
+```bash
+# 1. Install DeckX templates once
+dotnet new install DeckX.Templates
+
+# 2. Create a new plugin project
+dotnet new deckx-plugin -n MyPlugin
+cd MyPlugin
+
+# 3. Edit SamplePlugin.cs and plugin.json in any editor (e.g., VS Code)
+code .
+
+# 4. Build & auto-package (.deckxplugin / .deckxclock / .deckxoverlay in releases/)
+dotnet build -c Release
+```
+
+*(Need a canvas, browser bridge, clock face, or game overlay instead? Replace `deckx-plugin` with one of the short names in Section 2 below.)*
 
 ---
 
